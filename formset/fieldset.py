@@ -39,6 +39,7 @@ class Fieldset(metaclass=FieldsetFieldsMetaclass):
     def __init__(
         self,
         legend=None,
+        initial=None,
         show_condition=None,
         hide_condition=None,
         disable_condition=None,
@@ -63,6 +64,7 @@ class Fieldset(metaclass=FieldsetFieldsMetaclass):
             self.help_text = help_text
         if template_name:
             self.template_name = template_name
+        self.initial = initial or {}
         super().__init__()
 
     def get_context(self):
@@ -79,3 +81,8 @@ class Fieldset(metaclass=FieldsetFieldsMetaclass):
 
     def __repr__(self):
         return f'<{self.__class__.__name__} legend="{self.legend}" template_name="{self.template_name}">'
+
+    def get_initial_for_field(self, form, field, field_name):
+        if isinstance(self.initial, dict):
+            return self.initial.get(field_name, form.get_initial_for_field(field, field_name))
+        return form.get_initial_for_field(field, field_name)

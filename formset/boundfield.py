@@ -94,6 +94,14 @@ class BoundField(boundfield.BoundField):
             extra_classes.add(field_css_classes)
         return super().css_classes(extra_classes)
 
+    @cached_property
+    def initial(self):
+        fieldset, fieldset_name = self._get_fieldset_info()
+        if fieldset and self.name.startswith(f'{fieldset_name}.'):
+            field_name = self.name[len(fieldset_name) + 1:]
+            return fieldset.get_initial_for_field(self.form, self.field, field_name)
+        return super().initial
+
     def build_widget_attrs(self, attrs, widget=None):
         attrs = super().build_widget_attrs(attrs, widget)
         if hasattr(self.form, 'form_id'):
