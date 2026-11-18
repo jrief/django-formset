@@ -313,7 +313,7 @@ class BaseFormCollection(HolderMixin, RenderableMixin):
 
     @property
     def is_expanded(self):
-        if self.collapsed is not None:
+        if isinstance(self.collapsed, bool):
             return 'false' if self.collapsed else 'true'
 
     def is_valid(self):
