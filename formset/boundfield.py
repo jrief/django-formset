@@ -98,8 +98,12 @@ class BoundField(boundfield.BoundField):
     def initial(self):
         fieldset, fieldset_name = self._get_fieldset_info()
         if fieldset and self.name.startswith(f'{fieldset_name}.'):
-            field_name = self.name[len(fieldset_name) + 1:]
-            return fieldset.get_initial_for_field(self.form, self.field, field_name)
+            if isinstance(fieldset.initial, dict):
+                field_name = self.name[len(fieldset_name) + 1:]
+                MISSING = object()
+                initial = fieldset.initial.get(field_name, MISSING)
+                if initial is not MISSING:
+                    return initial
         return super().initial
 
     def build_widget_attrs(self, attrs, widget=None):
