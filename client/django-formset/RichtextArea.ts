@@ -4,7 +4,7 @@ import isFunction from 'lodash.isfunction';
 import isPlainObject from 'lodash.isplainobject';
 import isString from 'lodash.isstring';
 import getDataValue from 'lodash.get';
-import {arrow, autoPlacement, computePosition} from '@floating-ui/dom';
+import {computePosition} from '@floating-ui/dom';
 import {Editor, EditorEvents, Extension, Mark, Node, markPasteRule, mergeAttributes, getAttributes, JSONContent} from '@tiptap/core';
 import {Plugin, PluginKey} from '@tiptap/pm/state';
 import Blockquote from '@tiptap/extension-blockquote';
@@ -30,46 +30,9 @@ import {TextColor} from '../tiptap-extensions/color';
 import {ClassBasedMark, ClassBasedNode} from '../tiptap-extensions/classbased';
 import {StyleHelpers, toAbsPath} from './helpers';
 import {TransientFormDialog} from './FormDialog';
+import {appendTooltip, appearTooltip} from './tooltip';
 import {parse} from '../build/no-comments';
 import styles from './RichtextArea.scss';
-
-
-function appendTooltip(button: HTMLButtonElement) {
-	const tooltipElement = document.createElement('div');
-	tooltipElement.classList.add('tooltip');
-	tooltipElement.innerText = button.ariaLabel ?? '';
-	const arrowElement = document.createElement('div');
-	arrowElement.classList.add('arrow');
-	tooltipElement.appendChild(arrowElement);
-	tooltipElement.style.visibility = 'hidden';
-	button.insertAdjacentElement('afterbegin', tooltipElement);
-	button.addEventListener('mouseleave', () => {
-		Object.assign(tooltipElement.style, {visibility: 'hidden'});
-	});
-}
-
-function appearTooltip(event: MouseEvent) {
-	if (!(event.target instanceof HTMLButtonElement && event.target.ariaLabel))
-		return;
-	const button = event.target;
-	const tooltipElement = button.querySelector('.tooltip');
-	const arrowElement = tooltipElement?.querySelector('.tooltip .arrow');
-	if (!(tooltipElement instanceof HTMLElement && arrowElement instanceof HTMLElement))
-		return;
-	computePosition(event.target, tooltipElement, {
-		placement: 'top',
-		strategy: 'fixed',
-		middleware: [arrow({element: arrowElement}), autoPlacement()],
-	}).then(({x, y, placement}) => {
-		Object.assign(tooltipElement!.style, {
-			left: `${x}px`,
-			top: `${y}px`,
-			opacity: '0.75',
-			visibility: 'visible',
-		});
-		tooltipElement.classList.add(`tooltip-${placement}`);
-	});
-}
 
 
 abstract class Action {

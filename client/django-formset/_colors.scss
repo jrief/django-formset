@@ -21,3 +21,8 @@ $django-formset-color-warning: 'rgb(' + #{color.red($django-formset-warning), co
 $django-formset-shadow-invalid: 'rgb(' + #{color.red($django-formset-alert), color.green($django-formset-alert), color.blue($django-formset-alert)} + ', 0.25)';
 $django-formset-shadow-warning: 'rgb(' + #{color.red($django-formset-warning), color.green($django-formset-warning), color.blue($django-formset-warning)} + ', 0.25)';
 $django-formset-color-valid: 'rgb(' + #{color.red($django-formset-success), color.green($django-formset-success), color.blue($django-formset-success)} + ')';
+
+
+// Tooltip
+$django-formset-tooltip-background: var(--django-formset-fg-color);
+$django-formset-tooltip-foreground: var(--django-formset-background-color);

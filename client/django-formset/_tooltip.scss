@@ -1,0 +1,66 @@
+@import "colors";
+
+@mixin tooltip {
+	.tooltip {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 1;
+		color: $django-formset-tooltip-foreground;
+		background: $django-formset-tooltip-background;
+		padding: var(--django-formset-tooltip-padding-y, 0.25rem) var(--django-formset-tooltip-padding-x, 0.5rem);
+		border-radius: var(--django-formset-tooltip-radius, 3px);
+
+		> .arrow {
+			width: 10px;
+			height: 10px;
+			position: absolute;
+			padding: 0;
+			margin: 0;
+			border-width: 5px;
+			border-color: transparent;
+			border-style: solid;
+			box-sizing: border-box;
+		}
+
+		&.tooltip-top {
+			margin-bottom: 5px;
+
+			> .arrow {
+				bottom: -10px;
+				left: calc(50% - 5px);
+				border-top-color: var(--bs-tooltip-bg, #000);
+			}
+		}
+
+		&.tooltip-right {
+			margin-left: 5px;
+
+			> .arrow {
+				left: -10px;
+				top: calc(50% - 5px);
+				border-right-color: var(--bs-tooltip-bg, #000);
+			}
+		}
+
+		&.tooltip-bottom {
+			margin-top: 5px;
+
+			> .arrow {
+				top: -10px;
+				left: calc(50% - 5px);
+				border-bottom-color: var(--bs-tooltip-bg, #000);
+			}
+		}
+
+		&.tooltip-left {
+			margin-right: 5px;
+
+			> .arrow {
+				right: -10px;
+				top: calc(50% - 5px);
+				border-left-color: var(--bs-tooltip-bg, #000);
+			}
+		}
+	}
+}

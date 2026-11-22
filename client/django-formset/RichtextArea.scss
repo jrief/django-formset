@@ -1,3 +1,5 @@
+@import "tooltip";
+
 .dj-richtext-wrapper {
 	--richtext-menu-color: color-mix(in srgb, currentcolor, var(--django-formset-background-color) 10%);
 	--richtext-button-opacity: 0.6;
@@ -8,11 +10,6 @@
 	--richtext-code-block-color: color-mix(in srgb, currentcolor, var(--django-formset-background-color) 95%);
 	--richtext-output-box-shadow: inset 0 0 5px color-mix(in srgb, currentcolor, var(--django-formset-background-color) 40%);
 	--richtext-footnote-color: light-dark(hsl(225 100% 40%), hsl(225 100% 70%));
-	--richtext-tooltip-color: var(--django-formset-background-color);
-	--richtext-tooltip-background: var(--django-formset-fg-color);
-	--richtext-tooltip-padding-x: 0.5rem;
-	--richtext-tooltip-padding-y: 0.25rem;
-	--richtext-tooltip-radius: 3px;
 
 	display: flex;
 	flex-direction: column;
@@ -134,61 +131,7 @@
 			}
 		}
 
-		.tooltip {
-			position: fixed;
-			top: 0;
-			left: 0;
-			z-index: 1;
-			color: var(--richtext-tooltip-color);
-			background: var(--richtext-tooltip-background);
-			padding: var(--richtext-tooltip-padding-y, 0.25rem) var(--richtext-tooltip-padding-x, 0.5rem);
-			border-radius: var(--richtext-tooltip-radius, 3px);
-
-			> .arrow {
-				width: 10px;
-				height: 10px;
-				position: absolute;
-				padding: 0;
-				margin: 0;
-				border-width: 5px;
-				border-color: transparent;
-				border-style: solid;
-				box-sizing: border-box;
-			}
-
-			&.tooltip-top {
-				margin-bottom: 5px;
-				> .arrow {
-					bottom: -10px;
-					left: calc(50% - 5px);
-					border-top-color: var(--bs-tooltip-bg, #000);
-				}
-			}
-			&.tooltip-right {
-				margin-left: 5px;
-				> .arrow {
-					left: -10px;
-					top: calc(50% - 5px);
-					border-right-color: var(--bs-tooltip-bg, #000);
-				}
-			}
-			&.tooltip-bottom {
-				margin-top: 5px;
-				> .arrow {
-					top: -10px;
-					left: calc(50% - 5px);
-					border-bottom-color: var(--bs-tooltip-bg, #000);
-				}
-			}
-			&.tooltip-left {
-				margin-right: 5px;
-				> .arrow {
-					right: -10px;
-					top: calc(50% - 5px);
-					border-left-color: var(--bs-tooltip-bg, #000);
-				}
-			}
-		}
+		@include tooltip;
 	}
 
 	.character-count {
