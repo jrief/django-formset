@@ -563,7 +563,7 @@ export class DualSelectorElement extends HTMLSelectElement {
 		this.#dualselector.initialize();
 	}
 
-	get value(): any {
+	get value(): string {
 		return this.#dualselector.getValue().join(',');
 	}
 

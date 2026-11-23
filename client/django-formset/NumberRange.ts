@@ -60,7 +60,6 @@ class NumberRangeField extends Widget {
 	private handleInput = (event: Event) => {
 		const percentage = parseFloat(this.inputElement.value);
 		this.inputElement.style.backgroundImage = `linear-gradient(to right, var(--slider-thumb-fg-color) 0%, var(--slider-thumb-fg-color) ${percentage}%, var(--slider-thumb-bg-color) ${percentage}%, var(--slider-thumb-bg-color) 100%)`;
-		console.log(this.inputElement.style.background);
 	};
 
 	protected formResetted(event: Event) {
@@ -70,7 +69,6 @@ class NumberRangeField extends Widget {
 	protected formSubmitted(event: Event) {}
 
 	public connect() {
-		// some styles change when switching light/dark mode, so we need to update them
 		this.inputElement.addEventListener('input', this.handleInput);
 	}
 

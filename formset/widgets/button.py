@@ -1,5 +1,5 @@
 from django.forms.widgets import Widget
-from django.template.loader import get_template, render_to_string
+from django.template.loader import render_to_string
 from django.utils.functional import cached_property
 
 
