@@ -37,6 +37,7 @@ from testapp.forms.accordion import AccordionForm
 from testapp.forms.address import AddressForm
 from testapp.forms.advertisement import AdvertisementForm, initial_json
 from testapp.forms.article import ArticleForm
+from testapp.forms.pet import PetForm
 from testapp.forms.blog import BlogModelForm
 from testapp.forms.captcha import CaptchaForm
 from testapp.forms.company import CompanyCollection, CompaniesCollection
@@ -713,6 +714,9 @@ urlpatterns = [
     path('opinion', DemoFormView.as_view(
         form_class=OpinionForm,
     ), name='opinion'),
+    path('pet', DemoFormView.as_view(
+        form_class=PetForm,
+    ), name='pet'),
     path('price', DemoFormView.as_view(
         form_class=PriceForm,
     ), name='price'),
