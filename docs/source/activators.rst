@@ -6,10 +6,10 @@ Activators and Button Widgets
 
 In almost every form, there are some buttons to submit or reset the field's contents. In a typical
 Django application, these buttons must be added to the rendering templates as HTML elements. But if
-you think about it, a button also is an input field, sometimes rendered as ``<button …>`` and
+you think about it, a button also *is* an input field, sometimes rendered as ``<button …>`` and
 sometimes as ``<input type="button" …>``. Okay, the button's value is transient and it only is used
-to trigger an action, such as submit, reset or a custom event. But it still is an input field with a
-name and a value, so why does Django not provide a field type for it?
+to trigger an action, such as submit, reset or a custom event. But it still *is* an input field with
+a name and a value, so why does Django not provide a field type for it?
 
 This is where **django-formset** steps in. It provides a field type for buttons named "Activator".
 This name was chosen to distinguish it from the term "Button", which is used for its representation
