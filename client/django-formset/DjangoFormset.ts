@@ -55,6 +55,10 @@ class BoundValue {
 	constructor(value: FieldValue) {
 		this.value = value;
 	}
+
+	isEqual(other: FieldValue) : boolean {
+		return isEqual(this.value, other);
+	}
 }
 
 
@@ -326,7 +330,7 @@ class FieldGroup {
 	}
 
 	public inputted() {
-		if (isEqual(this.pristineValue, this.aggregateValue())) {
+		if (this.pristineValue.isEqual(this.aggregateValue())) {
 			this.setPristine();
 		} else {
 			this.setDirty();
