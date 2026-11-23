@@ -95,7 +95,7 @@ export abstract class Widget {
 	protected readonly fieldGroup: Element;
 	protected readonly errorPlaceholder: FieldErrorPlaceholder;
 
-	constructor(element: HTMLInputElement|HTMLSelectElement) {
+	constructor(element: HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement) {
 		const fieldGroup = element.closest('[role="group"]');
 		const form = element.form;
 		const formset = element.closest('django-formset');
@@ -108,6 +108,26 @@ export abstract class Widget {
 		this.fieldName = `${formName}.${element.getAttribute('name')}`;
 		form.addEventListener('reset', event => this.formResetted(event));
 		form.addEventListener('submitted', event => this.formSubmitted(event));
+	}
+
+	protected touch() {
+		this.fieldGroup.classList.remove('dj-untouched', 'dj-validated');
+		this.fieldGroup.classList.add('dj-touched');
+	}
+
+	protected untouch() {
+		this.fieldGroup.classList.remove('dj-submitted', 'dj-touched');
+		this.fieldGroup.classList.add('dj-untouched');
+	}
+
+	protected setPristine() {
+		this.fieldGroup.classList.remove('dj-dirty');
+		this.fieldGroup.classList.add('dj-pristine');
+	}
+
+	protected setDirty() {
+		this.fieldGroup.classList.remove('dj-pristine');
+		this.fieldGroup.classList.add('dj-dirty');
 	}
 
 	protected abstract formResetted(event: Event) : void;

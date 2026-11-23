@@ -1,0 +1,11 @@
+{% spaceless %}
+<django-language-chooser id="{{ widget.attrs.id }}">
+	<ul role="tablist" class="nav nav-tabs">
+{% for language in languages %}
+		<li role="tab" data-language="{{ language.code }}" class="nav-item">
+			<button class="nav-link" df-click="activate('currentLanguage', '{{ language.code }}')">{{ language.name_translated }}</button>
+		</li>
+{% endfor %}
+	</ul>
+</django-language-chooser>
+{% endspaceless %}

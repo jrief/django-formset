@@ -1,0 +1,325 @@
+import {StyleHelpers} from './helpers';
+import {FieldErrorPlaceholder} from './Widget';
+import {appendTooltip, appearTooltip} from './tooltip';
+import styles from './DjangoTranslate.scss';
+
+
+enum State {
+	UNSET,  // the user has not yet entered any value into this translation field
+	ACCEPTED,  // the user accepted this translation
+	FUZZY,  // the canonical value has changed since this translation was last accepted
+	CANONICAL,  // the current value is the canonical value -- unique across all languages
+}
+
+type FieldEntry = {
+	canonical: boolean,  // if true, this language is a candidate for the canonical value
+	required: boolean,  // if true, this translation is required for the field to be valid
+	dirty: boolean,  // if true, the user changed this translation since last accepted
+	touched: boolean,  // if true, the user touched this translation field
+	state: State,  // the current translation state of this field
+	value: string,  // the actual value for the given language
+}
+
+
+class DjangoTranslateable implements Inducible {
+	private readonly inputElement: HTMLInputElement;
+	// private readonly internals: ElementInternals;
+	private readonly fieldGroup: HTMLElement;
+	private readonly setAsAcceptedButton: HTMLButtonElement;
+	private readonly setAsCanonicalButton: HTMLButtonElement;
+	private readonly errorPlaceholder: FieldErrorPlaceholder;
+	private readonly baseSelector = 'django-formset .dj-translatable-wrapper';
+	private currentLanguageCode: string = 'xx';  // a non-existent language code to ensure that the first updateOperability() call will always trigger an update
+	public readonly entries: Record<string, FieldEntry> = {};
+	private readonly styleSheet: CSSStyleSheet;
+	private readonly initialValues: Record<string, [State, string]>;
+
+	constructor(inputElement: HTMLInputElement/*, internals: ElementInternals*/) {
+		this.inputElement = inputElement;
+		//this.internals = internals;
+		const label = inputElement.labels?.item(0) ?? null;
+		const formsetElement = inputElement.closest('django-formset');
+		const setAsAcceptedButton = inputElement.parentElement?.querySelector(':scope > .set-as-accepted');
+		const setAsCanonicalButton = inputElement.parentElement?.querySelector(':scope > .set-as-canonical');
+		const fieldGroup = this.inputElement.closest('[role="group"]');
+		if (!formsetElement || !fieldGroup || !setAsAcceptedButton || !setAsCanonicalButton)
+			throw new Error(`Attempt to initialize ${this} outside <django-formset> or without special buttons`);
+		this.fieldGroup = fieldGroup as HTMLElement;
+		this.errorPlaceholder = new FieldErrorPlaceholder(this.inputElement);
+		this.initialValues = JSON.parse(this.inputElement.dataset.content ?? '{}');
+		this.setAsAcceptedButton = setAsAcceptedButton as HTMLButtonElement;
+		this.setAsCanonicalButton = setAsCanonicalButton as HTMLButtonElement;
+		this.styleSheet = StyleHelpers.stylesAreInstalled(this.baseSelector) ?? this.transferStyles();
+		this.initialize();
+		formsetElement.addEventListener('django-formset-connected', this.registerInducer, {once: true});
+	}
+
+	private initialize() {
+		this.inputElement.dataset.canonicalLanguages?.split(',').forEach(languageCode => {
+			this.updateOrCreateEntry(languageCode, {canonical: true});
+		});
+		this.inputElement.dataset.requiredLanguages?.split(',').forEach(languageCode => {
+			this.updateOrCreateEntry(languageCode, {required: true});
+		});
+		Object.entries(this.initialValues).forEach(([languageCode, [state, value]]) => {
+			// TODO: interpret state flags and set canonical, accepted, fuzzy, dirty, touched accordingly
+			this.updateOrCreateEntry(languageCode, {state, value});
+		});
+		appendTooltip(this.setAsAcceptedButton);
+		this.setAsAcceptedButton.addEventListener('mouseenter', appearTooltip);
+		appendTooltip(this.setAsCanonicalButton);
+		this.setAsCanonicalButton.addEventListener('mouseenter', appearTooltip);
+	}
+
+	private updateOrCreateEntry(languageCode: string, updates?: Partial<FieldEntry>) {
+		const entry = this.entries[languageCode] ?? {
+			canonical: false,
+			required: false,
+			dirty: false,
+			touched: false,
+			state: State.UNSET,
+			value: '',
+		};
+		this.entries[languageCode] = {...entry, ...updates};
+		return this.entries[languageCode];
+	}
+
+	private setAsAccepted = (event: Event) => {
+		const value = this.inputElement.value;
+		if (value) {
+			this.updateOrCreateEntry(this.currentLanguageCode, {state: State.ACCEPTED, value});
+			this.inputElement.classList.remove('dj-fuzzy-value');
+			this.setAsAcceptedButton.style.visibility = 'hidden';
+		}
+	};
+
+	private setAsCanonical = (event: Event) => {
+		const value = this.inputElement.value;
+		if (value) {
+			this.updateOrCreateEntry(this.currentLanguageCode, {state: State.CANONICAL, value});
+			this.inputElement.classList.add('dj-canonical-value');
+			this.setAsCanonicalButton.style.visibility = 'hidden';
+			Object.entries(this.entries).forEach(([language, entry]) => {
+				if (language !== this.currentLanguageCode) {
+					entry.state = State.FUZZY;
+				}
+			});
+		}
+	};
+
+	private registerInducer = (event: Event) => {
+		if (!(event instanceof CustomEvent))
+			return;
+		const formset = event.detail.formset as DjangoFormset;
+		formset.registerInducer(this);
+	};
+
+	private transferStyles(): CSSStyleSheet {
+		const declaredStyles = document.createElement('style');
+		declaredStyles.innerText = styles;
+		document.head.appendChild(declaredStyles);
+
+		this.inputElement.style.transition = 'none';  // prevent transition while pilfering styles
+		let loaded = false;
+		for (let index = 0; declaredStyles.sheet && index < declaredStyles.sheet.cssRules.length; index++) {
+			const cssRule = declaredStyles.sheet.cssRules.item(index) as CSSStyleRule;
+			const selector = cssRule.selectorText.trim();
+			let extraStyles = '';
+			switch (selector) {
+				case this.baseSelector:
+					loaded = true;
+					extraStyles = StyleHelpers.extractStyles(this.inputElement, {
+						'--border-style': 'border-style',
+						'--border-width': 'border-width',
+						'--border-radius': 'border-radius',
+					});
+					break;
+				default:
+					break;
+			}
+			if (extraStyles) {
+				declaredStyles.sheet.insertRule(`${selector}{${extraStyles}}`, ++index);
+			}
+		}
+		this.inputElement.style.transition = '';
+		if (!loaded)
+			throw new Error(`Could not load styles for ${this.baseSelector}`);
+		return declaredStyles.sheet as CSSStyleSheet;
+	}
+
+	public connect() {
+		// some styles change when switching light/dark mode, so we need to update them
+		StyleHelpers.replaceMediaQueryStyles(
+			-1,
+			this.styleSheet,
+			`${this.baseSelector}`,
+			{
+				'--border-color': 'border-color',
+				'--outline': 'outline',
+			},
+			this.inputElement,
+		);
+		this.inputElement.addEventListener('change', this.changed);
+		this.inputElement.addEventListener('input', this.inputted);
+		this.inputElement.addEventListener('focus', this.focused);
+		this.inputElement.addEventListener('blur', this.blurred);
+		this.setAsAcceptedButton.addEventListener('click', this.setAsAccepted);
+		this.setAsCanonicalButton.addEventListener('click', this.setAsCanonical);
+	}
+
+	public disconnect() {
+		this.inputElement.removeEventListener('input', this.inputted);
+		this.inputElement.removeEventListener('change', this.changed);
+		this.inputElement.removeEventListener('focus', this.focused);
+		this.inputElement.removeEventListener('blur', this.blurred);
+		this.setAsAcceptedButton.removeEventListener('click', this.setAsAccepted);
+		this.setAsCanonicalButton.removeEventListener('click', this.setAsCanonical);
+	}
+
+	public getValue() : JSONValue {
+		return Object.fromEntries(Object.entries(this.entries).map(([language, entry]) => [language, [entry.state, entry.value]]));
+	}
+
+	public setValue(value: JSONValue) {
+		if (typeof value !== 'object' || value === null)
+			return;
+		Object.entries(value).forEach(([language, entry]) => {
+			if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'number' || typeof entry[1] !== 'string')
+				throw new Error(`Invalid value for ${this}: ${value}`);
+			const [state, val] = entry;
+			this.updateOrCreateEntry(language, {state, value: val});
+		});
+	}
+
+	private focused = (event: Event)=> {
+		this.entries[this.currentLanguageCode].touched = true;
+	};
+
+	private inputted = (event: Event) => {
+		// override behavior of `DjangoFormset.inputted`
+		const currentEntry = this.entries[this.currentLanguageCode];
+		this.inputElement.required = currentEntry.required;
+		this.inputElement.classList.remove('dj-canonical-value', 'dj-fuzzy-value');
+		this.setAsAcceptedButton.style.visibility = this.setAsCanonicalButton.style.visibility = 'hidden';
+		if (currentEntry.value === this.inputElement.value || this.inputElement.value === '' && !currentEntry.required) {
+			currentEntry.dirty = false;  // prevent green border and tick symbol on empty input fields
+			this.fieldGroup.classList.remove('dj-dirty');
+			this.fieldGroup.classList.add('dj-pristine');
+		} else {
+			currentEntry.dirty = true;
+			this.fieldGroup.classList.remove('dj-pristine');
+			this.fieldGroup.classList.add('dj-dirty');
+		}
+		this.errorPlaceholder.clearError();
+		event.stopImmediatePropagation();
+	};
+
+	private changed = () => {
+		console.log('current value changed: ', this.inputElement.value);
+		const currentEntry = this.entries[this.currentLanguageCode];
+		currentEntry.state = State.ACCEPTED;
+		currentEntry.value = this.inputElement.value;
+	};
+
+	private blurred = (event: Event)=> {
+		const currentEntry = this.entries[this.currentLanguageCode];
+		if (currentEntry.canonical && currentEntry.state === State.ACCEPTED && this.inputElement.value) {
+			this.setAsCanonicalButton.style.visibility = 'visible';
+		}
+	};
+
+	updateOperability(...args: any[]) {
+		if (args.length < 3 || args[1] !== 'currentLanguage' || this.currentLanguageCode === args[2])
+			return;
+		// the current active language has been changed through the LanguageChooser, swap the field's values
+		let entry = this.entries[this.currentLanguageCode];
+		if (entry) {
+			entry.value = this.inputElement.value;
+		}
+		this.currentLanguageCode = args[2] as string;
+		console.log('current Language changed to: ', this.currentLanguageCode);
+		entry = this.updateOrCreateEntry(this.currentLanguageCode);
+		this.inputElement.required = entry.required;
+		this.inputElement.value = entry.value;
+		const touched = entry.touched && this.inputElement.value.length > 0;
+		this.fieldGroup.classList.toggle('dj-touched', touched);
+		this.fieldGroup.classList.toggle('dj-untouched', !touched);
+		this.fieldGroup.classList.toggle('dj-dirty', entry.dirty);
+		this.fieldGroup.classList.toggle('dj-pristine', !entry.dirty);
+		this.fieldGroup.classList.toggle('dj-required', entry.required);
+		this.inputElement.classList.toggle('dj-canonical-value', entry.state === State.CANONICAL);
+		this.inputElement.classList.toggle('dj-fuzzy-value', entry.state === State.FUZZY);
+		this.errorPlaceholder.clearError();
+		this.setAsAcceptedButton.style.visibility = !entry.canonical && entry.value && entry.state === State.FUZZY ? 'visible' : 'hidden';
+		this.setAsCanonicalButton.style.visibility = entry.canonical && entry.value && entry.state === State.ACCEPTED ? 'visible' : 'hidden';
+	}
+
+	forceVisibility(formElement: HTMLFormElement) {}
+}
+
+
+export class TranslatableInputElement extends HTMLInputElement {
+	static formAssociated = true;
+	readonly #translatable: DjangoTranslateable;
+
+	constructor() {
+		super();
+		if (!this.closest('[role="group"]'))
+			throw new Error(`Attempt to initialize ${this} outside <django-formset>`);
+		this.#translatable = new DjangoTranslateable(this/*, this.attachInternals()*/);
+	}
+
+	connectedCallback() {
+		this.#translatable.connect();
+	}
+
+	disconnectedCallback() {
+		this.#translatable.disconnect();
+	}
+
+	// get value() : any {
+	// 	return '{}';
+	// 	return this.#translatable.getValue();
+	// }
+
+	// set value(val: any) {
+	// 	//this.#translatable.setValue(val);
+	//}
+}
+
+
+export class LanguageChooserElement extends HTMLElement implements Inducible {
+	constructor() {
+		super();
+		const formsetElement = this.closest('django-formset');
+		if (!formsetElement)
+			throw new Error(`${this} must be wrapped inside a <django-formset>`);
+		formsetElement.addEventListener('django-formset-connected', this.registerInducer, {once: true});
+	}
+
+	private setLanguage(languageCode: string) {
+		this.querySelectorAll('[role="tab"]').forEach((element: Element) => {
+			const button = element.querySelector('button') as HTMLButtonElement;
+			button.setAttribute('aria-selected', (element as HTMLElement).dataset.language === languageCode ? 'true' : 'false');
+		});
+	}
+
+	private registerInducer = (event: Event) => {
+		if (!(event instanceof CustomEvent))
+			return;
+		const formset = event.detail.formset as DjangoFormset;
+		formset.registerInducer(this);
+		requestIdleCallback(() => {
+			// triggers an initial updateOperability() call to set the current language on all translatable fields
+			formset.updateOperability(this, 'currentLanguage', document.documentElement.lang);
+		});
+	};
+
+	updateOperability(...args: any[]) {
+		if (args.length < 3 || args[1] !== 'currentLanguage')
+			return;
+		this.setLanguage(args[2] as string);
+	}
+
+	forceVisibility(formElement: HTMLFormElement) {}
+}

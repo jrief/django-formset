@@ -46,6 +46,14 @@ django-formset {
 		}
 	}
 
+	django-language-chooser {
+		.nav-tabs > .nav-item > .nav-link[aria-selected="true"] {
+			color: var(--bs-nav-tabs-link-active-color);
+			background-color: var(--bs-nav-tabs-link-active-bg);
+			border-color: var(--bs-nav-tabs-link-active-border-color);
+		}
+	}
+
 	dialog {
 		padding: 0;
 		word-wrap: break-word;

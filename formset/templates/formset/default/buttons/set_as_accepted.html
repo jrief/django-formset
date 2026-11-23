@@ -1,0 +1,5 @@
+{% load translate from i18n %}{% spaceless %}
+<button aria-label="{% translate 'Set as accepted value' %}" class="set-as-accepted{% block "button-classes" %}{% endblock %}" style="visibility: hidden;">
+	{% block "button-content" %}{% include "formset/icons/check.svg" %}{% endblock %}
+</button>
+{% endspaceless %}
