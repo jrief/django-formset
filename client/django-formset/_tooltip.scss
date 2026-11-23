@@ -10,6 +10,7 @@
 		background: $django-formset-tooltip-background;
 		padding: var(--django-formset-tooltip-padding-y, 0.25rem) var(--django-formset-tooltip-padding-x, 0.5rem);
 		border-radius: var(--django-formset-tooltip-radius, 3px);
+		width: max-content;
 
 		> .arrow {
 			width: 10px;
