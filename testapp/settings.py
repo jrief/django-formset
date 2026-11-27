@@ -62,7 +62,7 @@ USE_TZ = True
 
 TIME_ZONE = 'UTC'
 
-LANGUAGE_CODE = 'de'
+LANGUAGE_CODE = 'en'
 
 LANGUAGES = [
     ('en', "English"),

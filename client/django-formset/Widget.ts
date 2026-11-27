@@ -69,8 +69,8 @@ export class FieldErrorPlaceholder {
 		return true;
 	}
 
-	public reportCustomError(message: string) {
-		message = this.messages.get('customError') ?? message;
+	public reportCustomError(error: Record<string, string>) : boolean {
+		const message = this.messages.get('customError') ?? error.message;
 		this.fieldElement.setCustomValidity(message);
 		if (this.showMessage) {
 			this.placeholder.innerHTML = message;

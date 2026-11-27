@@ -4,7 +4,7 @@ import warnings
 from functools import reduce
 
 from django.core import validators
-from django.core.exceptions import NON_FIELD_ERRORS
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db.utils import IntegrityError
 from django.forms.forms import BaseForm
 from django.forms.models import BaseModelForm, construct_instance, model_to_dict
@@ -370,10 +370,11 @@ class BaseFormCollection(HolderMixin, RenderableMixin):
                         errors[name] = holder._errors
                     elif not self.partial:
                         # can only happen if the client bypasses browser control
-                        errors[name] = {NON_FIELD_ERRORS: ["Form data is missing."]}
+                        errors[name] = ErrorDict({NON_FIELD_ERRORS: ValidationError("Form data is missing.")})
                 else:
                     self.valid_holders.append(valid_holders)
                     self._errors.append(errors)
+                    # self._errors.get_json_data()  # TODO: remove this
                 if not this_marked_for_removal:
                     position += 1
             self.marked_for_removal = all_marked_for_removal
@@ -400,7 +401,7 @@ class BaseFormCollection(HolderMixin, RenderableMixin):
                     self._errors[name] = holder._errors
                 elif not self.partial:
                     # can only happen, if client bypasses browser control
-                    self._errors[name] = {NON_FIELD_ERRORS: ["Form data is missing."]}
+                    self._errors[name] = ErrorDict({NON_FIELD_ERRORS: ValidationError("Form data is missing.")})
 
     def validate_unique(self):
         unique_fields = {self.related_field} if getattr(self, 'related_field', None) else set()

@@ -49,6 +49,10 @@ function isTruthy(expression: any) : boolean {
 	return Boolean(expression);
 }
 
+function hasRecordValue(input: HTMLInputElement): input is HTMLInputElement & {valueAsRecord: Record<string, any>} {
+	return 'valueAsRecord' in input;
+}
+
 class BoundValue {
 	public readonly value: FieldValue;
 
@@ -203,6 +207,8 @@ class FieldGroup {
 				 || window.customElements.get('django-datetimerangecalendar') && element.getAttribute('is') === 'django-datetimerangecalendar'
 				 || window.customElements.get('django-datetimerangepicker') && element.getAttribute('is') === 'django-datetimerangepicker')
 					return element.value ? element.value.split(';').map(v => v.slice(0, 16)) : ['', ''];
+				if (window.customElements.get('django-translatable') && element.getAttribute('is') === 'django-translatable' && hasRecordValue(element))
+					return element.valueAsRecord;
 			}
 			// all other input types just return their value
 			return element.value;
@@ -428,7 +434,7 @@ class FieldGroup {
 				return !inputElement.checked;
 			}
 		)) {
-			this.errorPlaceholder.reportCustomError(message);
+			this.errorPlaceholder.reportCustomError({message});
 			return false;
 		}
 		return true;
@@ -437,7 +443,7 @@ class FieldGroup {
 	private validateFileInput(): boolean {
 		if (this.fileUploader!.inProgress()) {
 			// seems that file upload is still in progress => field shall not be valid
-			this.errorPlaceholder.reportCustomError(gettext("File upload in progress."));
+			this.errorPlaceholder.reportCustomError({message: gettext("File upload in progress.")});
 			return false;
 		}
 		return this.fileUploader!.inputElement.validity.valid;
@@ -1363,13 +1369,13 @@ class DjangoForm {
 		}
 	}
 
-	reportCustomErrors(errors: Record<string, Array<string>>) {
+	reportCustomErrors(errors: Record<string, Array<Record<string, string>>>) {
 		this.clearCustomErrors();
 		const nonFieldErrors = errors[NON_FIELD_ERRORS];
 		if (this.errorList && Array.isArray(nonFieldErrors) && this.errorPlaceholder) {
-			for (const message of nonFieldErrors) {
+			for (const error of nonFieldErrors) {
 				const item = this.errorPlaceholder.cloneNode() as Element;
-				item.innerHTML = message;
+				item.innerHTML = error.message;
 				this.errorList.appendChild(item);
 			}
 		}
@@ -2339,7 +2345,7 @@ export class DjangoFormset implements DjangoFormset {
 		}
 	}
 
-	private reportErrors(body: any) {
+	private reportErrors(body: Record<string, any>) {
 		console.info("Response from server:", body);
 		for (const form of this.forms) {
 			const errors = form.name ? getDataValue(body, form.name.split('.'), null) : body;

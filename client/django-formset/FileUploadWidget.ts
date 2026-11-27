@@ -68,7 +68,7 @@ export class FileUploadWidget {
 			this.fieldGroup.inputted();
 			this.fieldGroup.validate();
 		}).catch(() => {
-			this.fieldGroup.errorPlaceholder.reportCustomError(gettext("File upload failed."));
+			this.fieldGroup.errorPlaceholder.reportCustomError({message: gettext("File upload failed.")});
 		}).finally(() => {
 			this.chooseFileButton.blur();
 			this.fieldGroup.touch();
@@ -97,7 +97,7 @@ export class FileUploadWidget {
 				if (!this.matchesMimeType(file.type)) {
 					event.dataTransfer.clearData();
 					const message = gettext(`A file with MIME-type '${file.type}' can not be dropped here.`);
-					this.fieldGroup.errorPlaceholder.reportCustomError(message);
+					this.fieldGroup.errorPlaceholder.reportCustomError({message});
 					return;
 				}
 			}

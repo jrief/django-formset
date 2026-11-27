@@ -17,5 +17,5 @@ class PetForm(forms.Form):
     nickname = fields.CharField(
         label=_("Nickname"),
         max_length=50,
-        required=False,
+        required=True,
     )

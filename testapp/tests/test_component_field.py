@@ -3,7 +3,6 @@ from bs4 import BeautifulSoup
 import json
 import pytest
 
-
 from django.forms import fields, forms
 from django.forms.models import ModelChoiceField
 from django.views.generic.edit import UpdateView
@@ -297,8 +296,8 @@ def test_edit_accordion_invalid(rf, view_class):
     assert response.status_code == 422
     expected = {
         'context': [
-            {'accordion_item': {'heading': ["Enter a valid value."]}},
-            {'accordion_item': {'heading': ["This field is required."]}},
+            {'accordion_item': {'heading': [{'message': "Enter a valid value.", 'code': 'invalid'}]}},
+            {'accordion_item': {'heading': [{'message': "This field is required.", 'code': 'required'}]}},
         ],
     }
     assert json.loads(response.getvalue()) == expected
@@ -396,16 +395,18 @@ def test_edit_jumbotron_invalid(rf, view_class):
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'context': {'item': {'heading': ["Enter a valid value."]}},
+        'context': {'item': {'heading': [{'message': "Enter a valid value.", 'code': "invalid"}]}},
     }
-    assert json.loads(response.getvalue()) == expected
+    body = json.loads(response.getvalue())
+    body['context']['item']['heading'][0].pop('value', None)
+    assert body == expected
 
     form_data['formset_data']['context']['item'].pop('heading')
     request = rf.post('/', form_data, content_type='application/json')
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'context': {'item': {'heading': ["This field is required."]}},
+        'context': {'item': {'heading': [{'message': "This field is required.", 'code': 'required'}]}},
     }
     assert json.loads(response.getvalue()) == expected
 
@@ -414,7 +415,7 @@ def test_edit_jumbotron_invalid(rf, view_class):
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'context': {'item': {'__all__': ["Form data is missing."]}},
+        'context': {'item': {'__all__': [{'message': "Form data is missing.", 'code': ''}]}},
     }
     assert json.loads(response.getvalue()) == expected
 
@@ -503,16 +504,18 @@ def test_edit_jumbomap_invalid(rf, view_class):
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'jumbotron': {'item': {'heading': ["Enter a valid value."]}},
+        'jumbotron': {'item': {'heading': [{'message': "Enter a valid value.", 'code': "invalid"}]}}
     }
-    assert json.loads(response.getvalue()) == expected
+    body = json.loads(response.getvalue())
+    body['jumbotron']['item']['heading'][0].pop('value', None)
+    assert body == expected
 
     form_data['formset_data']['jumbotron']['item'].pop('heading')
     request = rf.post('/', form_data, content_type='application/json')
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'jumbotron': {'item': {'heading': ["This field is required."]}},
+        'jumbotron': {'item': {'heading': [{'message': "This field is required.", 'code': 'required'}]}},
     }
     assert json.loads(response.getvalue()) == expected
 
@@ -521,14 +524,17 @@ def test_edit_jumbomap_invalid(rf, view_class):
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
     expected = {
-        'jumbotron': {'item': {'__all__': ["Form data is missing."]}},
+        'jumbotron': {'item': {'__all__': [{'message': "Form data is missing.", 'code': ''}]}},
     }
     assert json.loads(response.getvalue()) == expected
 
-    form_data['formset_data'].pop('jumbotron')
+    form_data = {'formset_data': {}}
     request = rf.post('/', form_data, content_type='application/json')
     response = view_func(request, pk=component.pk)
     assert response.status_code == 422
+    expected = {
+        'jumbotron': {'item': {'__all__': [{'message': "Form data is missing.", 'code': ''}]}},
+    }
     assert json.loads(response.getvalue()) == expected
 
 

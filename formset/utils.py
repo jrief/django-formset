@@ -34,10 +34,17 @@ class FormsetErrorList(ErrorList):
             copy.client_messages = self.client_messages
         return copy
 
+    def get_json_data(self, escape_html=False):
+        errors = super().get_json_data(escape_html=escape_html)
+        for index, error in enumerate(errors):
+            if params := self.data[index].params:
+                error.update(params)
+        return errors
+
     def get_context(self):
         return {
             'errors': self,
-            'client_messages': self.client_messages,
+            'client_messages': getattr(self, 'client_messages', ''),
         }
 
     def __repr__(self):

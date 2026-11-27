@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.forms.fields import Field
+from django.forms.utils import ErrorDict, ErrorList
 
 from formset.collection import BaseFormCollection
 from formset.utils import CollectionFieldMixin
@@ -28,10 +29,10 @@ class CollectionField(CollectionFieldMixin, Field):
             # Django's `ValidationError()` constructor does not support nested fields
             if isinstance(collection._errors, dict):
                 validation_error = ValidationError({})
-                validation_error.error_dict.update(collection._errors)
-            elif isinstance(collection._errors, (dict, list)):
+                validation_error.error_dict = ErrorDict(collection._errors)
+            elif isinstance(collection._errors, list):
                 validation_error = ValidationError([])
-                validation_error.error_list.extend(collection._errors)
+                validation_error.error_list = ErrorList(collection._errors)
             else:
                 validation_error = ValidationError(collection._errors)
             raise validation_error

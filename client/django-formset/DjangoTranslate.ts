@@ -23,7 +23,7 @@ type FieldEntry = {
 
 class DjangoTranslateable implements Inducible {
 	private readonly inputElement: HTMLInputElement;
-	// private readonly internals: ElementInternals;
+	private readonly wrapperElement: HTMLElement;
 	private readonly fieldGroup: HTMLElement;
 	private readonly setAsAcceptedButton: HTMLButtonElement;
 	private readonly setAsCanonicalButton: HTMLButtonElement;
@@ -34,21 +34,22 @@ class DjangoTranslateable implements Inducible {
 	private readonly styleSheet: CSSStyleSheet;
 	private readonly initialValues: Record<string, [State, string]>;
 
-	constructor(inputElement: HTMLInputElement/*, internals: ElementInternals*/) {
+	constructor(inputElement: HTMLInputElement, wrapperElement: HTMLElement, fieldGroup: HTMLElement) {
 		this.inputElement = inputElement;
-		//this.internals = internals;
+		this.wrapperElement = wrapperElement;
+		this.fieldGroup = fieldGroup;
 		const label = inputElement.labels?.item(0) ?? null;
 		const formsetElement = inputElement.closest('django-formset');
+		if (!formsetElement)
+			throw new Error(`Attempt to initialize ${this} outside <django-formset>`);
 		const setAsAcceptedButton = inputElement.parentElement?.querySelector(':scope > .set-as-accepted');
 		const setAsCanonicalButton = inputElement.parentElement?.querySelector(':scope > .set-as-canonical');
-		const fieldGroup = this.inputElement.closest('[role="group"]');
-		if (!formsetElement || !fieldGroup || !setAsAcceptedButton || !setAsCanonicalButton)
-			throw new Error(`Attempt to initialize ${this} outside <django-formset> or without special buttons`);
-		this.fieldGroup = fieldGroup as HTMLElement;
-		this.errorPlaceholder = new FieldErrorPlaceholder(this.inputElement);
-		this.initialValues = JSON.parse(this.inputElement.dataset.content ?? '{}');
+		if (!setAsAcceptedButton || !setAsCanonicalButton)
+			throw new Error(`Attempt to initialize ${this} without setAsAccepted and setAsCanonical buttons`);
 		this.setAsAcceptedButton = setAsAcceptedButton as HTMLButtonElement;
 		this.setAsCanonicalButton = setAsCanonicalButton as HTMLButtonElement;
+		this.errorPlaceholder = new FieldErrorPlaceholder(this.inputElement);
+		this.initialValues = JSON.parse(this.inputElement.dataset.content ?? '{}');
 		this.styleSheet = StyleHelpers.stylesAreInstalled(this.baseSelector) ?? this.transferStyles();
 		this.initialize();
 		formsetElement.addEventListener('django-formset-connected', this.registerInducer, {once: true});
@@ -176,23 +177,33 @@ class DjangoTranslateable implements Inducible {
 		this.setAsCanonicalButton.removeEventListener('click', this.setAsCanonical);
 	}
 
-	public getValue() : JSONValue {
+	// public checkValidity() : boolean {
+	// 	const currentEntry = this.entries[this.currentLanguageCode];
+	// 	if (currentEntry.required && !currentEntry.value) {
+	// 		this.errorPlaceholder.reportCustomError(`This field is required for language ${this.currentLanguageCode}.`);
+	// 		return false;
+	// 	}
+	// 	this.errorPlaceholder.clearError();
+	// 	return true;
+	// }
+
+	public getValueAsRecord() : Record<string, [State, string]> {
 		return Object.fromEntries(Object.entries(this.entries).map(([language, entry]) => [language, [entry.state, entry.value]]));
 	}
 
-	public setValue(value: JSONValue) {
-		if (typeof value !== 'object' || value === null)
-			return;
-		Object.entries(value).forEach(([language, entry]) => {
-			if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'number' || typeof entry[1] !== 'string')
-				throw new Error(`Invalid value for ${this}: ${value}`);
-			const [state, val] = entry;
-			this.updateOrCreateEntry(language, {state, value: val});
-		});
-	}
+	// public setValue(value: JSONValue) {
+	// 	if (typeof value !== 'object' || value === null)
+	// 		return;
+	// 	Object.entries(value).forEach(([language, entry]) => {
+	// 		if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'number' || typeof entry[1] !== 'string')
+	// 			throw new Error(`Invalid value for ${this}: ${value}`);
+	// 		const [state, val] = entry;
+	// 		this.updateOrCreateEntry(language, {state, value: val});
+	// 	});
+	// }
 
 	private focused = (event: Event)=> {
-		this.entries[this.currentLanguageCode].touched = true;
+		this.updateOrCreateEntry(this.currentLanguageCode, {touched: true});
 	};
 
 	private inputted = (event: Event) => {
@@ -259,14 +270,15 @@ class DjangoTranslateable implements Inducible {
 
 
 export class TranslatableInputElement extends HTMLInputElement {
-	static formAssociated = true;
 	readonly #translatable: DjangoTranslateable;
 
 	constructor() {
 		super();
-		if (!this.closest('[role="group"]'))
-			throw new Error(`Attempt to initialize ${this} outside <django-formset>`);
-		this.#translatable = new DjangoTranslateable(this/*, this.attachInternals()*/);
+		const wrapperElement = this.closest('.dj-translatable-wrapper');
+		const fieldGroup = wrapperElement?.closest('[role="group"]');
+		if (!(fieldGroup instanceof HTMLElement) || !(wrapperElement instanceof HTMLElement))
+			throw new Error(`Attempt to initialize ${this} without required parents`);
+		this.#translatable = new DjangoTranslateable(this, wrapperElement, fieldGroup);
 	}
 
 	connectedCallback() {
@@ -277,14 +289,13 @@ export class TranslatableInputElement extends HTMLInputElement {
 		this.#translatable.disconnect();
 	}
 
-	// get value() : any {
-	// 	return '{}';
-	// 	return this.#translatable.getValue();
+	// checkValidity() : void {
+	// 	this.#translatable.checkValidity();
 	// }
 
-	// set value(val: any) {
-	// 	//this.#translatable.setValue(val);
-	//}
+	get valueAsRecord() : FieldValue {
+		return this.#translatable.getValueAsRecord();
+	}
 }
 
 

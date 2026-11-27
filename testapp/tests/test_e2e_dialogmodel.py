@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 from django.urls import path
 from django.forms.fields import CharField, IntegerField
 from django.forms.models import ModelChoiceField, ModelForm, construct_instance
+from django.forms.utils import ErrorDict
 from django.forms.widgets import HiddenInput
 from django.http import JsonResponse, HttpResponseBadRequest
 
@@ -44,7 +45,7 @@ class ChangeReporterDialogForm(DialogModelForm):
     def is_valid(self):
         if self.partial:
             return super().is_valid()
-        self._errors = {}
+        self._errors = ErrorDict()
         return True
 
 

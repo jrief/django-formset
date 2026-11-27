@@ -130,7 +130,7 @@ class FormViewMixin(FormsetResponseMixin):
 
     def form_invalid(self, form):
         super().form_invalid(form)
-        return JsonResponse(form.errors, status=422, safe=False)
+        return JsonResponse(form._errors.get_json_data(), status=422, safe=False)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -299,7 +299,7 @@ class FormCollectionViewMixin(FormsetResponseMixin):
         return JsonResponse({'success_url': self.get_success_url()})
 
     def form_collection_invalid(self, form_collection):
-        return JsonResponse(form_collection._errors, status=422, safe=False)
+        return JsonResponse(form_collection._errors.get_json_data(), status=422, safe=False)
 
 
 class FormCollectionView(
