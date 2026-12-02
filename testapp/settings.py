@@ -178,3 +178,6 @@ FORMSET_GEOMAP = {
 if DEBUG:
     import mimetypes
     mimetypes.add_type("application/javascript", ".js", True)
+
+DEEPL_AUTH_KEY = os.getenv('DEEPL_AUTH_KEY', None)
+DEEPL_HTTP_PROXY = os.getenv('DEEPL_HTTP_PROXY', None)

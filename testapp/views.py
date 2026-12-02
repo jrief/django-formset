@@ -28,8 +28,15 @@ from docutils.writers import get_writer_class
 from formset.calendar import CalendarResponseMixin
 from formset.forms import DeclarativeFieldsetMetaclass, FormsetModelFormMetaclass, FormMixin
 from formset.views import (
-    FileUploadMixin, IncompleteSelectResponseMixin, FormCollectionView, FormCollectionViewMixin, FormViewMixin,
-    EditCollectionView, BulkEditCollectionView, RichtextConversionResponseMixin,
+    AutoTranslateResponseMixin,
+    FileUploadMixin,
+    IncompleteSelectResponseMixin,
+    FormCollectionView,
+    FormCollectionViewMixin,
+    FormViewMixin,
+    EditCollectionView,
+    BulkEditCollectionView,
+    RichtextConversionResponseMixin,
 )
 
 from testapp.demo_helpers import SessionFormCollectionViewMixin
@@ -205,6 +212,7 @@ class DemoFormViewMixin(
     IncompleteSelectResponseMixin,
     FileUploadMixin,
     RichtextConversionResponseMixin,
+    AutoTranslateResponseMixin,
     FormViewMixin,
 ):
     template_name = 'testapp/native-form.html'

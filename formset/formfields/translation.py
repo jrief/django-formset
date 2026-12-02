@@ -46,6 +46,7 @@ class TranslatableField(MultiValueMixin, MultiValueField):
 
     canonical_languages = [settings.LANGUAGE_CODE]
     required_languages = []
+    auto_translate_languages = []
 
     def __init__(self, *args, **kwargs):
         canonical_languages = kwargs.pop('canonical_languages', None)
@@ -55,6 +56,9 @@ class TranslatableField(MultiValueMixin, MultiValueField):
             'required_languages',
             [lang_code for lang_code, _ in settings.LANGUAGES],
         )
+        auto_translate_languages = kwargs.pop('auto_translate_languages', None)
+        if auto_translate_languages is not None:
+            self.auto_translate_languages = auto_translate_languages
         kwargs['require_all_fields'] = False
         fields, widgets = [], {}
         for lang_code, _ in settings.LANGUAGES:
@@ -74,6 +78,7 @@ class TranslatableField(MultiValueMixin, MultiValueField):
             'is': 'django-translatable',
             'data-canonical-languages': ','.join(self.canonical_languages),
             'data-required-languages': ','.join(self.required_languages),
+            'auto-translate': len(self.auto_translate_languages) > 0,
         })
         return attrs
 

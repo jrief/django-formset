@@ -30,6 +30,7 @@ class PetModelForm(ModelForm):
         label=_("Species"),
         canonical_languages=['de'],
         required_languages=['en', 'de'],
+        auto_translate_languages=['fr', 'es'],
     )
 
     class Meta:

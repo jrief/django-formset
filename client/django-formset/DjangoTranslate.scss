@@ -44,6 +44,9 @@ django-formset {
 			&.dj-fuzzy-value {
 				text-decoration: line-through;
 			}
+			&.dj-auto-translated {
+				text-decoration: dotted underline;
+			}
 		}
 
 		> .set-as-accepted, > .set-as-canonical {

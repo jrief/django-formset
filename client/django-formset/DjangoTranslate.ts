@@ -31,6 +31,10 @@ class DjangoTranslateable implements Inducible {
 	private readonly errorPlaceholder: FieldErrorPlaceholder;
 	private readonly baseSelector = 'django-formset .dj-translatable-wrapper';
 	private currentLanguageCode: string = 'xx';  // a non-existent language code to ensure that the first updateOperability() call will always trigger an update
+	public readonly endpoint: string|null;
+	private autoTranslate: boolean = false;
+	private readonly CSRFToken: string|null;
+	private readonly fieldName: string;
 	public readonly entries: Record<string, FieldEntry> = {};
 	private readonly styleSheet: CSSStyleSheet;
 	private readonly initialValues: Record<string, [State, string]>;
@@ -50,6 +54,11 @@ class DjangoTranslateable implements Inducible {
 		this.setAsAcceptedButton = setAsAcceptedButton as HTMLButtonElement;
 		this.setAsCanonicalButton = setAsCanonicalButton as HTMLButtonElement;
 		this.errorPlaceholder = new FieldErrorPlaceholder(this.inputElement);
+		this.endpoint = formsetElement.getAttribute('endpoint');
+		const formName = inputElement.form?.getAttribute('name') ?? '__default__';
+		this.fieldName = `${formName}.${inputElement.getAttribute('name')}`;
+		this.autoTranslate = this.inputElement.hasAttribute('auto-translate');
+		this.CSRFToken = formsetElement.getAttribute('csrf-token');
 		this.initialValues = JSON.parse(this.inputElement.dataset.initialValues ?? '{}');
 		this.styleSheet = StyleHelpers.stylesAreInstalled(this.baseSelector) ?? this.transferStyles();
 		this.initialize();
@@ -89,7 +98,7 @@ class DjangoTranslateable implements Inducible {
 		const value = this.inputElement.value;
 		if (value) {
 			this.updateOrCreateEntry(this.currentLanguageCode, {state: State.ACCEPTED, value});
-			this.inputElement.classList.remove('dj-fuzzy-value');
+			this.inputElement.classList.remove('dj-fuzzy-value', 'dj-auto-translated');
 			this.setAsAcceptedButton.style.visibility = 'hidden';
 		}
 	};
@@ -105,8 +114,44 @@ class DjangoTranslateable implements Inducible {
 					entry.state = State.FUZZY;
 				}
 			});
+			if (this.autoTranslate) {
+				this.fetchAutoTranslations(this.currentLanguageCode, value).then(body => {
+					Object.entries(body.translations).forEach(([language, translation]) => {
+						if (language !== this.currentLanguageCode) {
+							this.updateOrCreateEntry(language, {state: State.AUTO, value: translation});
+						}
+					});
+				});
+			}
 		}
 	};
+
+	private async fetchAutoTranslations(sourceLanguage: string, sourceText: string): Promise<Record<string, string>> {
+		const endpoint = URL.parse(this.endpoint!, window.location.origin)!;
+		const headers = new Headers({
+			'Accept': 'application/json',
+			'Content-Type': 'application/json',
+			'X-Request-Source': 'AutoTranslate',
+		});
+		if (this.CSRFToken) {
+			headers.append('X-CSRFToken', this.CSRFToken);
+		}
+		const targetLanguages = Object.keys(this.entries).filter(lang => lang !== sourceLanguage);
+		const response = await fetch(endpoint, {
+			method: 'POST',
+			headers: headers,
+			body: JSON.stringify({
+				field_name: this.fieldName,
+				source_language: sourceLanguage,
+				source_text: sourceText,
+				target_languages: targetLanguages,
+			}),
+		});
+		if (!response.ok) {
+			throw new Error(`Failed to fetch auto translations: ${response.status} ${response.statusText}`);
+		}
+		return await response.json();
+	}
 
 	private registerInducer = (event: Event) => {
 		if (!(event instanceof CustomEvent))
@@ -191,7 +236,7 @@ class DjangoTranslateable implements Inducible {
 		// override behavior of `DjangoFormset.inputted`
 		const currentEntry = this.entries[this.currentLanguageCode];
 		this.inputElement.required = currentEntry.required;
-		this.inputElement.classList.remove('dj-canonical-value', 'dj-fuzzy-value');
+		this.inputElement.classList.remove('dj-canonical-value', 'dj-fuzzy-value', 'dj-auto-translated');
 		this.setAsAcceptedButton.style.visibility = this.setAsCanonicalButton.style.visibility = 'hidden';
 		if (currentEntry.value === this.inputElement.value || this.inputElement.value === '' && !currentEntry.required) {
 			currentEntry.dirty = false;  // prevent green border and tick symbol on empty input fields
@@ -246,8 +291,9 @@ class DjangoTranslateable implements Inducible {
 		this.fieldGroup.classList.toggle('dj-required', entry.required);
 		this.inputElement.classList.toggle('dj-canonical-value', entry.state === State.CANONICAL);
 		this.inputElement.classList.toggle('dj-fuzzy-value', entry.state === State.FUZZY);
+		this.inputElement.classList.toggle('dj-auto-translated', entry.state === State.AUTO);
 		this.errorPlaceholder.clearError();
-		this.setAsAcceptedButton.style.visibility = !entry.canonical && entry.value && entry.state === State.FUZZY ? 'visible' : 'hidden';
+		this.setAsAcceptedButton.style.visibility = !entry.canonical && entry.value && [State.FUZZY, State.AUTO].includes(entry.state) ? 'visible' : 'hidden';
 		this.setAsCanonicalButton.style.visibility = entry.canonical && entry.value && entry.state === State.ACCEPTED ? 'visible' : 'hidden';
 	}
 
