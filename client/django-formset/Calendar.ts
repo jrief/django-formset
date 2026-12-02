@@ -577,7 +577,7 @@ class CalendarSheet {
 		const perHour = this.interval ? Math.min(60 / this.interval, 6) : 1;
 		const lowerLiIndex = Math.floor(lowerIndex / perHour) % 6 + 1;
 		const upperLiIndex = Math.floor(upperIndex / perHour) % 6 + 1;
-		let selectors: Array<string>;
+		let selectors: string[];
 		if (lowerIndex === -1 && upperIndex === -1) {
 			if (lowerDate < this.sheetBounds[0] && upperDate > this.sheetBounds[1]) {
 				selectors = [':not(.weekdays) > li'];  // select all

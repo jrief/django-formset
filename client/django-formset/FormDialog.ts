@@ -130,7 +130,7 @@ export abstract class FormDialogBase {
 
 	// Hook to be overridden by subclasses.
 	// It shall return the aggregated data of the form dialog.
-	protected getDataValue(path: Array<string>) : string|null {
+	protected getDataValue(path: string[]) : string|null {
 		return null;
 	}
 

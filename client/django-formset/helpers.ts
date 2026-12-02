@@ -1,14 +1,14 @@
 export namespace StyleHelpers {
 	let pseudoStyleSheet: CSSStyleSheet|null = null;
 	const styleElement = document.createElement('style');
-	const mediaQueryStyles = Array<Function>();
+	const mediaQueryStyles: Function[] = [];
 	const observer = new MutationObserver(themeHasChanged);
 	observer.observe(document.documentElement, {attributes: true});
 	observer.observe(document.body, {attributes: true});
 	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', stylesHaveChanged);
 
-	export function extractStyles(element: Element, properties: Array<string>|Record<string, string>): string {
-		let styles = Array<string>();
+	export function extractStyles(element: Element, properties: string[]|Record<string, string>): string {
+		let styles: string[] = [];
 		const style = window.getComputedStyle(element);
 		if (Array.isArray(properties)) {
 			for (let property of properties) {
@@ -214,7 +214,7 @@ export function asUTCDate(date: Date) : Date {
 	return new Date(date.getTime() - date.getTimezoneOffset() * 60000);
 }
 
-export function compareArrays(needle: Array<string>, haystack: Array<string>): boolean {
+export function compareArrays(needle: string[], haystack: string[]): boolean {
 	for (let k = 0; k < needle.length; k++) {
 		if (haystack.length <= k || needle[k] !== haystack[k]) {
 			return false;
@@ -223,7 +223,7 @@ export function compareArrays(needle: Array<string>, haystack: Array<string>): b
 	return true;
 }
 
-export function toAbsPath(basePath: Path, path: Array<string>) : Path {
+export function toAbsPath(basePath: Path, path: string[]) : Path {
 	if (path.at(0) !== '')
 		return path;
 	// path is relative, so concatenate it to the form's path

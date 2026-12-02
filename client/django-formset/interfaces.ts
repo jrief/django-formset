@@ -1,7 +1,7 @@
 type JSONValue = string|number|boolean|null|Array<JSONValue>|{[key: string]: JSONValue};
-type Path = Array<string>;
+type Path = string[];
 type FieldElement = HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement;
-type FieldValue = string|Array<string|Object>;
+type FieldValue = string|Record<string, any>;
 
 interface DjangoButton {
 	element: HTMLButtonElement;
@@ -29,7 +29,7 @@ interface DjangoForm {
 
 interface FieldErrorPlaceholder {
 	showsError: boolean;
-	reportCustomError(message: string): void;
+	reportCustomError(error: string[]): void;
 	clearError(): void;
 }
 

@@ -219,8 +219,8 @@ namespace controls {
 	}
 
 	export class TextColorAction extends DropdownAction {
-		private readonly colors: Array<string|null> = [];
-		private allowedClasses: Array<string> = [];
+		private readonly colors: (string|null)[] = [];
+		private allowedClasses: string[] = [];
 
 		constructor(wrapperElement: HTMLElement, name: string, button: HTMLButtonElement) {
 			super(wrapperElement, name, button, '[richtext-click^="color:"]');

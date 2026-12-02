@@ -193,7 +193,7 @@ class LookupFormDialog extends TransientFormDialog {
 		const params = new URLSearchParams({q: query, format: 'jsonv2', 'accept-language': acceptLanguage});
 		try {
 			const response = await fetch(`${this.properties.addressLookupUrl}?${params.toString()}`);
-			const data: Array<any> = await response.json();
+			const data: any[] = await response.json();
 			this.resultsList.replaceChildren();
 			for (const item of data) {
 				const li = document.createElement('li');

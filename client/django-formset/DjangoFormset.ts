@@ -235,7 +235,7 @@ class FieldGroup {
 				element.value = value as string;
 			}
 		} else {
-			const values = value as Array<string>;
+			const values = value as string[];
 			for (let element of this.fieldElements) {
 				if (element.type === 'checkbox') {
 					(element as HTMLInputElement).checked = values.includes(element.value);
@@ -477,13 +477,13 @@ class FieldGroup {
 
 
 class ButtonAction {
-	constructor(func: Function, args: Array<any>) {
+	constructor(func: Function, args: any[]) {
 		this.func = func;
 		this.args = args;
 	}
 
 	readonly func: Function;
-	readonly args: Array<any>;
+	readonly args: any[];
 }
 
 
@@ -1049,7 +1049,7 @@ class DjangoButton {
 			return action;
 		};
 
-		const createActions = (chain: Array<any>) => {
+		const createActions = (chain: any[]) => {
 			const actions = chain.map(innerAction);
 			if (actions.length === 0) {
 				// each action queue must resolve at least once
@@ -1364,7 +1364,7 @@ class DjangoForm {
 		}
 	}
 
-	reportCustomErrors(errors: Record<string, Array<string>>) {
+	reportCustomErrors(errors: Record<string, string[]|Record<string, string[]>>) {
 		this.clearCustomErrors();
 		const nonFieldErrors = errors[NON_FIELD_ERRORS];
 		if (this.errorList && Array.isArray(nonFieldErrors) && this.errorPlaceholder) {
@@ -1988,7 +1988,7 @@ export class DjangoFormset implements DjangoFormset {
 		const forms = this.forms.filter(form => !form.isTransient);
 		if (forms.length === 1)
 			return;
-		const formNames = Array<string>();
+		const formNames: string[] = [];
 		forms.forEach((form, counter) => {
 			if (counter === 0) {
 				if (form.name) {

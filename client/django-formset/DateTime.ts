@@ -111,11 +111,11 @@ class DateTimeField extends Widget {
 	}
 
 	private createTextBox(): HTMLElement {
-		const htmlTags: Array<string> = [
+		const htmlTags = [
 			'<div role="textbox" aria-expanded="false" aria-haspopup="dialog">',
 			'<div class="datetime-edit">',
 		];
-		const htmlIsoTags: Array<string> = [
+		const htmlIsoTags = [
 			'<span role="spinbutton" class="datetime-edit-year-field" contenteditable="true" aria-placeholder="yyyy" aria-valuemin="1700" aria-valuemax="2300"></span>',
 			'<span role="separator" class="datetime-delimiter" aria-hidden="true">-</span>',
 			'<span role="spinbutton" class="datetime-edit-month-field" contenteditable="true" aria-placeholder="mm" aria-valuemin="1" aria-valuemax="12"></span>',

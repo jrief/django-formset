@@ -237,7 +237,7 @@ class DecimalUnitField extends Widget {
 		const sign = this.editField.innerText.startsWith('-') ? '-' : '';
 		const [leftPart, rightPart] = this.editField.innerText.replace(',', '.').split('.').map(part => part.replace(DecimalUnitField.numberRegex, ''));
 		const integerLength = isFinite(this.maxDigits) ? Math.min(this.maxDigits - this.decimalPlaces, leftPart.length) : leftPart.length;
-		const parts = Array<string>();
+		const parts: string[] = [];
 		for (let k = integerLength; k >= 0; k -= this.blockLength) {
 			const part = leftPart.slice(Math.max(0, k - this.blockLength), k);
 			if (part.length > 0) {

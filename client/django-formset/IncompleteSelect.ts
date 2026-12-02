@@ -51,7 +51,7 @@ export abstract class IncompleteSelect extends Widget {
 	protected abstract formSubmitted(event: Event) : void;
 
 	protected mustReloadOptions() : boolean {
-		return Array.from(this.filterByValues.values()).some(val => (val as Array<string>).some(s => s));
+		return Array.from(this.filterByValues.values()).some(val => (val as string[]).some(s => s));
 	}
 
 	protected abstract reloadOptions(silent?: boolean) : Promise<void>;
