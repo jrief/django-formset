@@ -41,6 +41,7 @@ import {FormDialogElement} from './django-formset/FormDialog';
 import {GeoMapElement} from './django-formset/GeoMap';
 import {StepperCollectionElement} from './django-formset/StepperCollection';
 import {amendAltchaComponent} from './django-formset/AltchaWidget';
+import {LanguageChooserElement, TranslatableInputElement} from './django-formset/DjangoTranslate';
 
 
 function handleDOMLoaded() {
@@ -106,6 +107,10 @@ function handleDOMLoaded() {
 	window.customElements.define('django-stepper-collection', StepperCollectionElement);
 	customElementNames.push('django-stepper-collection');
 	promises.push(new Promise<void>((resolve) => amendAltchaComponent(document, resolve)));
+	window.customElements.define('django-language-chooser', LanguageChooserElement);
+	customElementNames.push('django-language-chooser');
+	window.customElements.define('django-translatable', TranslatableInputElement, {extends: 'input'});
+	customElementNames.push('django-translatable');
 
 	const foundIds = new Set<string>();
 	document.querySelectorAll('django-formset [id]').forEach(element => {
