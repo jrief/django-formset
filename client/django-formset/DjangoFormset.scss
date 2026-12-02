@@ -154,7 +154,8 @@ django-formset {
 
 		input, [role="textbox"] {
 			background-repeat: no-repeat !important;
-			background-position: center right !important;
+			background-position-x: right !important;
+			background-position-y: center !important;
 			background-origin: content-box !important;
 		}
 		input[type^="date"] {
