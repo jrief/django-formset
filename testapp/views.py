@@ -67,6 +67,7 @@ from testapp.forms.opinion import OpinionForm
 from testapp.forms.person import (
     sample_person_data, BootstrapRenderedPersonForm, ModelPersonForm, PersonForm,
 )
+from testapp.forms.pet import PetModelForm
 from testapp.forms.price import PriceForm
 from testapp.forms.phone import PhoneForm
 from testapp.forms.product import ProductForm
@@ -85,7 +86,7 @@ from testapp.forms.upload import UploadForm
 from testapp.forms.wedding import WeddingForm
 from testapp.models import (
     BlogModel, ChurchModel, Company, EventSeriesModel, IssueModel, PersonModel, PageModel, PollModel,
-    ProductModel, Reporter, User
+    PetModel, ProductModel, Reporter, User
 )
 from testapp.models.gallery import Gallery
 
@@ -713,6 +714,10 @@ urlpatterns = [
     path('opinion', DemoFormView.as_view(
         form_class=OpinionForm,
     ), name='opinion'),
+    path('pet', DemoModelFormView.as_view(
+        form_class=PetModelForm,
+        model=PetModel,
+    ), name='pet'),
     path('price', DemoFormView.as_view(
         form_class=PriceForm,
     ), name='price'),

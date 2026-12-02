@@ -9,6 +9,7 @@ from .event import EventSeriesModel, EventOccurrenceModel
 from .issue import IssueModel
 from .page import PageModel
 from .person import PersonModel, UserContact
+from .pet import PetModel
 from .product import ProductModel
 from .poll import OpinionModel, PollModel, WeightedOpinion
 from .user import ExtendUser, User

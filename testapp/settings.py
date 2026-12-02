@@ -62,6 +62,16 @@ USE_TZ = True
 
 TIME_ZONE = 'UTC'
 
+LANGUAGE_CODE = 'en'
+
+LANGUAGES = [
+    ('en', "English"),
+    ('de', "Österreichisch"),
+    ('fr', "Français"),
+    ('es', "Español"),
+    ('it', "Italiano"),
+]
+
 MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
