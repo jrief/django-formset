@@ -5,7 +5,7 @@ from django.utils.functional import cached_property
 
 from formset.fieldset import Fieldset
 from formset.formfields.shadow import ShadowField
-from formset.utils import CollectionFieldMixin, FormsetErrorList, HolderMixin, prepare_initial
+from formset.utils import CollectionFieldMixin, FormsetErrorList, HolderMixin, MultiValueMixin, prepare_initial
 
 
 class FormDecoratorMixin:
@@ -61,6 +61,10 @@ class FormMixin(FormDecoratorMixin, HolderMixin):
         if isinstance(field, CollectionFieldMixin):
             # Django's `BaseForm.add_error()` method does not support nested fields
             self._errors[field_name] = error.error_list if field.collection.has_many else error.error_dict
+        elif isinstance(field, MultiValueMixin):
+            self._errors[field_name] = {
+                name: [e for sub in (list(e) for e in err) for e in sub] for name, err in error.error_dict.items()
+            }
         else:
             super().add_error(field_name, error)
 

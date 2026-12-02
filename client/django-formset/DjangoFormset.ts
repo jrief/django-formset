@@ -49,6 +49,10 @@ function isTruthy(expression: any) : boolean {
 	return Boolean(expression);
 }
 
+function hasRecordValue(input: HTMLInputElement): input is HTMLInputElement & {valueAsRecord: Record<string, any>} {
+	return 'valueAsRecord' in input;
+}
+
 class BoundValue {
 	public readonly value: FieldValue;
 
@@ -203,6 +207,8 @@ class FieldGroup {
 				 || window.customElements.get('django-datetimerangecalendar') && element.getAttribute('is') === 'django-datetimerangecalendar'
 				 || window.customElements.get('django-datetimerangepicker') && element.getAttribute('is') === 'django-datetimerangepicker')
 					return element.value ? element.value.split(';').map(v => v.slice(0, 16)) : ['', ''];
+				if (window.customElements.get('django-translatable') && element.getAttribute('is') === 'django-translatable' && hasRecordValue(element))
+					return element.valueAsRecord;
 			}
 			// all other input types just return their value
 			return element.value;

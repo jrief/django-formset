@@ -112,6 +112,22 @@ function domLookup(fragmentRoot: Document|DocumentFragment, isTemplate: boolean=
 			}).catch(err => reject(err));
 		}));
 	}
+	if (fragmentRoot.querySelector('django-language-chooser, input[is="django-translatable"]')) {
+		promises.push(new Promise((resolve, reject) => {
+			import('./django-formset/DjangoTranslate').then(({LanguageChooserElement, TranslatableInputElement}) => {
+				Promise.all([
+					window.customElements.whenDefined('django-language-chooser'),
+					window.customElements.whenDefined('django-translatable'),
+				]).then(() => resolve());
+				if (!(window.customElements.get('django-language-chooser') instanceof Function)) {
+					window.customElements.define('django-language-chooser', LanguageChooserElement);
+				}
+				if (!(window.customElements.get('django-translatable') instanceof Function)) {
+					window.customElements.define('django-translatable', TranslatableInputElement, {extends: 'input'});
+				}
+			}).catch(err => reject(err));
+		}));
+	}
 	if (fragmentRoot.querySelector('input[is="django-datefield"]')) {
 		promises.push(new Promise((resolve, reject) => {
 			import('./django-formset/DateTime').then(({DateFieldElement}) => {

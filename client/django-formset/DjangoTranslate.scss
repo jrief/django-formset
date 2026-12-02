@@ -1,0 +1,84 @@
+@import "tooltip";
+
+django-formset {
+	django-language-chooser {
+		[role="tablist"] {
+			display: flex;
+			flex-direction: row;
+			list-style-type: none;
+			gap: 0.25rem;
+			margin-bottom: 0.25rem;
+			padding: 0;
+
+			[role="tab"] {
+				//background: var(--django-formset-background-color);
+				//border: var(--border-width) var(--border-style) var(--border-color);
+				//border-radius: var(--border-radius);
+				//padding: 0.25rem 0.5rem;
+				//cursor: pointer;
+
+				[aria-selected="true"] {
+					//background: var(--django-formset-background-color-active);
+					//border-color: var(--django-formset-border-color-active);
+					//color: var(--django-formset-color-active);
+					cursor: default;
+					pointer-events: none;
+				}
+			}
+		}
+	}
+
+	.dj-translatable-wrapper {
+		position: relative;
+		padding-bottom: calc(2 * var(--border-width));
+		border: var(--border-width) var(--border-style) var(--border-color);
+		border-radius: var(--border-radius);
+
+		> input[is="django-translatable"] {
+			margin-top: calc(-2 * var(--border-width));
+			margin-left: calc(-2 * var(--border-width));
+
+			&.dj-canonical-value {
+				text-decoration: underline;
+			}
+			&.dj-fuzzy-value {
+				text-decoration: line-through;
+			}
+		}
+
+		> .set-as-accepted, > .set-as-canonical {
+			position: absolute;
+			top: 50%;
+			transform: translateY(calc(-50% - 2 * var(--border-width)));
+			right: 3rem;
+			opacity: 33%;
+
+			&:hover {
+				opacity: 100%;
+			}
+
+			> svg {
+				width: 1rem;
+				height: 1rem;
+			}
+		}
+
+		@include tooltip;
+	}
+
+	&.dj-feedback-errors [role=group] {
+		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid:not(:focus),
+		&.dj-submitted > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid {
+			border-color: var(--django-formset-color-invalid);
+			background-image: var(--django-formset-icon-invalid) !important;
+		}
+		&.dj-submitted > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid:focus {
+			box-shadow: var(--django-formset-box-shadow-invalid);
+		}
+	}
+
+	&.dj-feedback-success [role=group].dj-dirty > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):valid:not(:focus) {
+		border-color: var(--django-formset-color-valid);
+		background-image: var(--django-formset-icon-valid) !important;
+	}
+}

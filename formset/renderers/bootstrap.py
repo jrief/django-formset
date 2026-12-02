@@ -23,6 +23,8 @@ class FormRenderer(DefaultFormRenderer):
         'formset/default/widgets/dual_selector.html': 'formset/bootstrap/widgets/dual_selector.html',
         'formset/default/widgets/file.html': 'formset/bootstrap/widgets/file.html',
         'formset/default/widgets/richtextarea.html': 'formset/bootstrap/widgets/richtextarea.html',
+        'formset/default/widgets/language_chooser.html': 'formset/bootstrap/widgets/language_chooser.html',
+        'formset/default/widgets/translatable.html': 'formset/bootstrap/widgets/translatable.html',
     })
 
     def _amend_input(self, context):
@@ -121,6 +123,7 @@ class FormRenderer(DefaultFormRenderer):
         'formset/default/widgets/range.html': _amend_range_input,
         'formset/default/widgets/selectize.html': _amend_select,
         'formset/default/widgets/selectize_country.html': _amend_select,
+        'formset/default/widgets/translatable.html': _amend_input,
         'formset/default/widgets/dual_selector.html': _amend_dual_selector,
         'formset/default/widgets/geomap.html': _amend_input,
         'formset/default/widgets/richtextarea.html': _amend_input,

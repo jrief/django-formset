@@ -308,3 +308,11 @@ class CollectionFieldMixin:
         else:
             for collection in holder.declared_holders.values():
                 cls._check_collection(collection)
+
+
+class MultiValueMixin:
+    """
+    Mixin class to be added to MultiValueField if it used as a field holding a FormCollection.
+    """
+    base_field = None
+    widget = None
