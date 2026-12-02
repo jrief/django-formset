@@ -269,8 +269,9 @@ class FieldGroup {
 			if (name === '__undefined__') {
 				name = element.name;
 			} else {
+				// unequal is intentional here
 				if (name !== element.name)
-					throw new Error(`Duplicate name '${name}' on multiple input fields on '${element.name}'`);
+					throw new Error(`All input fields in one field group must use the same name: '${name}'.`);
 			}
 		}
 		return name;
@@ -428,7 +429,7 @@ class FieldGroup {
 				return !inputElement.checked;
 			}
 		)) {
-			this.errorPlaceholder.reportCustomError(message);
+			this.errorPlaceholder.reportCustomError([message]);
 			return false;
 		}
 		return true;
@@ -437,7 +438,7 @@ class FieldGroup {
 	private validateFileInput(): boolean {
 		if (this.fileUploader!.inProgress()) {
 			// seems that file upload is still in progress => field shall not be valid
-			this.errorPlaceholder.reportCustomError(gettext("File upload in progress."));
+			this.errorPlaceholder.reportCustomError([gettext("File upload in progress.")]);
 			return false;
 		}
 		return this.fileUploader!.inputElement.validity.valid;
@@ -1375,8 +1376,13 @@ class DjangoForm {
 		}
 		for (const fieldGroup of this.fieldGroups) {
 			const fieldErrors = errors[fieldGroup.name];
-			if (Array.isArray(fieldErrors) && fieldErrors.length > 0) {
-				fieldGroup.errorPlaceholder.reportCustomError(fieldErrors[0]);
+			if (Array.isArray(fieldErrors)) {
+				fieldGroup.errorPlaceholder.reportCustomError(fieldErrors);
+			} else if (isPlainObject(fieldErrors)) {
+				Object.entries(fieldErrors).forEach(([key, fieldError]) => {
+					this.formset.updateOperability(this, ...key.split(':'));
+					fieldGroup.errorPlaceholder.reportCustomError(fieldError);
+				});
 			}
 		}
 	}

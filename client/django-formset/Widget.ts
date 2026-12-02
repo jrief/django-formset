@@ -69,8 +69,8 @@ export class FieldErrorPlaceholder {
 		return true;
 	}
 
-	public reportCustomError(message: string) {
-		message = this.messages.get('customError') ?? message;
+	public reportCustomError(messages: string[]) {
+		const message = this.messages.get('customError') ?? messages[0] ?? gettext("Invalid input");
 		this.fieldElement.setCustomValidity(message);
 		if (this.showMessage) {
 			this.placeholder.innerHTML = message;
