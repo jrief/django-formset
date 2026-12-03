@@ -157,6 +157,10 @@ django-formset {
 		}
 	}
 
+	.collection-siblings[aria-expanded="false"] {
+		border-bottom: 2px dashed var(--border-color);
+	}
+
 	.form-row {
 		border-bottom: none;
 
