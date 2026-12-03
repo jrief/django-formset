@@ -293,8 +293,14 @@ class DjangoTranslateable implements Inducible {
 		this.inputElement.classList.toggle('dj-fuzzy-value', entry.state === State.FUZZY);
 		this.inputElement.classList.toggle('dj-auto-translated', entry.state === State.AUTO);
 		this.errorPlaceholder.clearError();
-		this.setAsAcceptedButton.style.visibility = !entry.canonical && entry.value && [State.FUZZY, State.AUTO].includes(entry.state) ? 'visible' : 'hidden';
-		this.setAsCanonicalButton.style.visibility = entry.canonical && entry.value && entry.state === State.ACCEPTED ? 'visible' : 'hidden';
+		if (entry.canonical && entry.value && entry.state === State.ACCEPTED) {
+			const otherCanonicalEntry = Object.entries(this.entries).find(([language, otherEntry]) => language !== this.currentLanguageCode && otherEntry.state === State.CANONICAL);
+			this.setAsCanonicalButton.style.visibility = otherCanonicalEntry ? 'hidden' : 'visible';
+			this.setAsAcceptedButton.style.visibility = 'hidden';
+		} else {
+			this.setAsCanonicalButton.style.visibility = 'hidden';
+			this.setAsAcceptedButton.style.visibility = entry.value && [State.FUZZY, State.AUTO].includes(entry.state) ? 'visible' : 'hidden';
+		}
 	}
 
 	forceVisibility(formElement: HTMLFormElement) {}

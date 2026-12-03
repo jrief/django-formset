@@ -35,7 +35,6 @@ class TranslatableInput(MultiWidget):
     def __init__(self, widgets, attrs=None):
         self.widgets_names = list(widgets.keys())
         self.widgets = [w() if isinstance(w, type) else w for w in widgets.values()]
-        # super().__init__(widgets, attrs)  # grandparent super
         super(MultiWidget, self).__init__(attrs)  # grandparent super
 
     def get_context(self, name, value, attrs):
@@ -45,6 +44,9 @@ class TranslatableInput(MultiWidget):
         context['widget']['attrs']['data-initial-values'] = context['widget'].pop('value')
         context['widget']['type'] = 'text'
         return context
+
+    def id_for_label(self, id_):
+        return id_
 
     def format_value(self, value):
         if isinstance(value, dict):

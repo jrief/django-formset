@@ -165,12 +165,27 @@ django-formset {
 		}
 
 		.flex-container {
-			> :is(.dj-richtext-wrapper, [is^="django-selectize"]) {
+			> :is(.dj-richtext-wrapper, .dj-translatable-wrapper, [is^="django-selectize"]) {
 				align-self: stretch;
 			}
 
 			.dj-form-inlined {
 				margin-inline-end: 1.5rem;
+			}
+
+			.dj-translatable-wrapper {
+				display: flex;
+
+				> [is="django-translatable"] {
+					width: calc(100% - 14px);
+				}
+
+				button {
+					border: 1px solid var(--border-color);
+					border-radius: 4px;
+					background-color: var(--close-button-bg);
+					color: var(--primary-fg);
+				}
 			}
 		}
 
@@ -237,6 +252,41 @@ django-formset {
 						svg {
 							width: 75%;
 							height: 75%;
+						}
+					}
+				}
+			}
+		}
+
+		[is="django-phone-number"] + [role="textbox"]{
+			align-self: stretch;
+		}
+
+		django-language-chooser {
+			align-self: stretch;
+
+			ul[role="tablist"] {
+				border-bottom: 1px solid var(--border-color);
+				margin: 0.25rem;
+				padding-left: 0.5rem;
+
+				> li {
+					list-style: none;
+					margin-bottom: -2px;
+
+					button {
+						background: transparent;
+						border: 1px solid var(--border-color);
+						border-top-left-radius: 4px;
+						border-top-right-radius: 4px;
+						padding: 0.25rem 0.5rem;
+						cursor: pointer;
+
+						&[aria-selected="true"] {
+							cursor: default;
+							pointer-events: none;
+							background-image: linear-gradient(to bottom, var(--selected-row) 0%, transparent 100%);
+							border-bottom-color: var(--body-bg);
 						}
 					}
 				}

@@ -167,6 +167,11 @@ django-formset {
 			> .dj-richtext-wrapper, > [role="textbox"] {
 				flex-grow: 1;
 			}
+
+			> .dj-translatable-wrapper {
+				display: flex;
+				flex-grow: 1;
+			}
 		}
 
 		textarea[is="django-richtext"].dj-concealed {
