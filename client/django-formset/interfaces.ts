@@ -12,6 +12,7 @@ interface DjangoFormset {
 	endpoint: string;
 	CSRFToken?: string;
 	buttons: Array<DjangoButton>;
+	currentLanguageCode: string;
 	assignDetachedButtons(element: Element): void;
 	registerInducer(inducer: Inducible): void;
 	updateOperability(...args: any[]): void;

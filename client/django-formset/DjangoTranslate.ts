@@ -1,3 +1,4 @@
+import isString from 'lodash.isstring';
 import {StyleHelpers} from './helpers';
 import {FieldErrorPlaceholder} from './Widget';
 import {appendTooltip, appearTooltip} from './tooltip';
@@ -23,6 +24,7 @@ type FieldEntry = {
 
 
 class DjangoTranslateable implements Inducible {
+	private currentLanguageCode: string = 'xx';  // a non-existent language code to ensure that the first updateOperability() call will always trigger a swap
 	private readonly inputElement: HTMLInputElement;
 	private readonly wrapperElement: HTMLElement;
 	private readonly fieldGroup: HTMLElement;
@@ -30,7 +32,6 @@ class DjangoTranslateable implements Inducible {
 	private readonly setAsCanonicalButton: HTMLButtonElement;
 	private readonly errorPlaceholder: FieldErrorPlaceholder;
 	private readonly baseSelector = 'django-formset .dj-translatable-wrapper';
-	private currentLanguageCode: string = 'xx';  // a non-existent language code to ensure that the first updateOperability() call will always trigger an update
 	public readonly endpoint: string|null;
 	private autoTranslate: boolean = false;
 	private readonly CSRFToken: string|null;
@@ -62,7 +63,7 @@ class DjangoTranslateable implements Inducible {
 		this.initialValues = JSON.parse(this.inputElement.dataset.initialValues ?? '{}');
 		this.styleSheet = StyleHelpers.stylesAreInstalled(this.baseSelector) ?? this.transferStyles();
 		this.initialize();
-		formsetElement.addEventListener('django-formset-connected', this.registerInducer, {once: true});
+		this.register();
 	}
 
 	private initialize() {
@@ -81,6 +82,17 @@ class DjangoTranslateable implements Inducible {
 		this.setAsCanonicalButton.addEventListener('mouseenter', appearTooltip);
 	}
 
+	private register() {
+		this.inputElement.form.addEventListener('django-formset-connected', (event: Event) => {
+			if (!(event instanceof CustomEvent))
+				return;
+			console.log(`DjangoTranslateable: formset connected for ${this.fieldName}`);
+			const form = event.detail.form as DjangoForm;
+			form.formset.registerInducer(this);
+			this.currentLanguageCode = form.formset.currentLanguageCode;
+		}, {once: true});
+	}
+
 	private updateOrCreateEntry(languageCode: string, updates?: Partial<FieldEntry>) {
 		const entry = this.entries[languageCode] ?? {
 			canonical: false,
@@ -96,33 +108,35 @@ class DjangoTranslateable implements Inducible {
 
 	private setAsAccepted = (event: Event) => {
 		const value = this.inputElement.value;
-		if (value) {
-			this.updateOrCreateEntry(this.currentLanguageCode, {state: State.ACCEPTED, value});
-			this.inputElement.classList.remove('dj-fuzzy-value', 'dj-auto-translated');
-			this.setAsAcceptedButton.style.visibility = 'hidden';
-		}
+		if (!value)
+			return;
+
+		this.updateOrCreateEntry(this.currentLanguageCode, {state: State.ACCEPTED, value});
+		this.inputElement.classList.remove('dj-fuzzy-value', 'dj-auto-translated');
+		this.setAsAcceptedButton.style.visibility = 'hidden';
 	};
 
 	private setAsCanonical = (event: Event) => {
 		const value = this.inputElement.value;
-		if (value) {
-			this.updateOrCreateEntry(this.currentLanguageCode, {state: State.CANONICAL, value});
-			this.inputElement.classList.add('dj-canonical-value');
-			this.setAsCanonicalButton.style.visibility = 'hidden';
-			Object.entries(this.entries).forEach(([language, entry]) => {
-				if (language !== this.currentLanguageCode && [State.ACCEPTED, State.CANONICAL, State.AUTO].includes(entry.state)) {
-					entry.state = State.FUZZY;
-				}
-			});
-			if (this.autoTranslate) {
-				this.fetchAutoTranslations(this.currentLanguageCode, value).then(body => {
-					Object.entries(body.translations).forEach(([language, translation]) => {
-						if (language !== this.currentLanguageCode) {
-							this.updateOrCreateEntry(language, {state: State.AUTO, value: translation});
-						}
-					});
-				});
+		if (!value)
+			return;
+
+		this.updateOrCreateEntry(this.currentLanguageCode, {state: State.CANONICAL, value});
+		this.inputElement.classList.add('dj-canonical-value');
+		this.setAsCanonicalButton.style.visibility = 'hidden';
+		Object.entries(this.entries).forEach(([language, entry]) => {
+			if (language !== this.currentLanguageCode && [State.ACCEPTED, State.CANONICAL, State.AUTO].includes(entry.state)) {
+				entry.state = State.FUZZY;
 			}
+		});
+		if (this.autoTranslate) {
+			this.fetchAutoTranslations(this.currentLanguageCode, value).then(body => {
+				Object.entries(body.translations).forEach(([language, translation]) => {
+					if (language !== this.currentLanguageCode) {
+						this.updateOrCreateEntry(language, {state: State.AUTO, value: translation});
+					}
+				});
+			});
 		}
 	};
 
@@ -152,13 +166,6 @@ class DjangoTranslateable implements Inducible {
 		}
 		return await response.json();
 	}
-
-	private registerInducer = (event: Event) => {
-		if (!(event instanceof CustomEvent))
-			return;
-		const formset = event.detail.formset as DjangoFormset;
-		formset.registerInducer(this);
-	};
 
 	private transferStyles(): CSSStyleSheet {
 		const declaredStyles = document.createElement('style');
@@ -252,7 +259,7 @@ class DjangoTranslateable implements Inducible {
 	};
 
 	private changed = () => {
-		console.log('current value changed: ', this.inputElement.value);
+		console.log(`${this.fieldName} current value changed: ${this.inputElement.value} for language ${this.currentLanguageCode}`);
 		const currentEntry = this.entries[this.currentLanguageCode];
 		currentEntry.state = State.ACCEPTED;
 		currentEntry.value = this.inputElement.value;
@@ -266,15 +273,15 @@ class DjangoTranslateable implements Inducible {
 	};
 
 	updateOperability(...args: any[]) {
-		if (args.length < 3 || args[1] !== 'currentLanguage' || this.currentLanguageCode === args[2])
+		if (args.length < 3 || args[1] !== 'currentLanguage' || !isString(args[2]) || this.currentLanguageCode === args[2])
 			return;
 		// the current active language has been changed through the LanguageChooser, swap the field's values
 		let entry = this.entries[this.currentLanguageCode];
 		if (entry) {
 			entry.value = this.inputElement.value;
 		}
-		this.currentLanguageCode = args[2] as string;
-		console.log('current Language changed to: ', this.currentLanguageCode);
+		this.currentLanguageCode = args[2];
+		console.log(`${this.fieldName}: language changed to: ${this.currentLanguageCode}`);
 		entry = this.updateOrCreateEntry(this.currentLanguageCode);
 		this.inputElement.required = entry.required;
 		this.inputElement.value = entry.value;
@@ -334,12 +341,11 @@ export class TranslatableInputElement extends HTMLInputElement {
 
 
 export class LanguageChooserElement extends HTMLElement implements Inducible {
+	#djangoForm: DjangoForm|null = null;
+
 	constructor() {
 		super();
-		const formsetElement = this.closest('django-formset');
-		if (!formsetElement)
-			throw new Error(`${this} must be wrapped inside a <django-formset>`);
-		formsetElement.addEventListener('django-formset-connected', this.registerInducer, {once: true});
+		this.register();
 	}
 
 	private setLanguage(languageCode: string) {
@@ -347,23 +353,31 @@ export class LanguageChooserElement extends HTMLElement implements Inducible {
 			const button = element.querySelector('button') as HTMLButtonElement;
 			button.setAttribute('aria-selected', (element as HTMLElement).dataset.language === languageCode ? 'true' : 'false');
 		});
+		this.#djangoForm!.formset.currentLanguageCode = languageCode;
 	}
 
-	private registerInducer = (event: Event) => {
-		if (!(event instanceof CustomEvent))
-			return;
-		const formset = event.detail.formset as DjangoFormset;
-		formset.registerInducer(this);
-		requestIdleCallback(() => {
-			// triggers an initial updateOperability() call to set the current language on all translatable fields
-			formset.updateOperability(this, 'currentLanguage', document.documentElement.lang);
-		});
-	};
+	private register() {
+		const formElement = document.getElementById(this.getAttribute('form'));
+		if (!(formElement instanceof HTMLFormElement))
+			throw new Error(`${this} must be wrapped inside a <django-formset>`);
+		formElement.addEventListener('django-formset-connected', (event: Event) => {
+			if (!(event instanceof CustomEvent))
+				return;
+			this.#djangoForm = event.detail.form as DjangoForm;
+			this.#djangoForm.formset.registerInducer(this);
+			requestIdleCallback(() => {
+				// triggers an initial updateOperability() call to set the current language on all translatable fields
+				this.#djangoForm.formset.updateOperability(this, 'currentLanguage', document.documentElement.lang);
+			});
+		}, {once: true});
+	}
 
 	updateOperability(...args: any[]) {
-		if (args.length < 3 || args[1] !== 'currentLanguage')
+		console.log(`LanguageChooserElement: updateOperability called with args: ${args[0]}, ${args[1]}, ${args[2]}`);
+		if (args.length < 3 || args[1] !== 'currentLanguage' || !isString(args[2]))
 			return;
-		this.setLanguage(args[2] as string);
+		this.setLanguage(args[2]);
+		this.#djangoForm!.formset.currentLanguageCode = args[2];
 	}
 
 	forceVisibility(formElement: HTMLFormElement) {}

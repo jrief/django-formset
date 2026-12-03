@@ -1,5 +1,5 @@
 {% spaceless %}
-<django-language-chooser id="{{ widget.attrs.id }}">
+<django-language-chooser{% include "django/forms/widgets/attrs.html" %}>
 	<ul role="tablist">
 {% for language in languages %}
 		<li role="tab" data-language="{{ language.code }}">

@@ -1868,6 +1868,7 @@ export class DjangoFormset implements DjangoFormset {
 	public readonly forms = Array<DjangoForm>(0);
 	private readonly inducers = Array<Inducible>(0);
 	private readonly CSRFToken: string|null;
+	public currentLanguageCode: string = 'xx';  // current languange code for translatable fields
 	public readonly formCollections = Array<DjangoFormCollection>(0);
 	private errorList: HTMLUListElement|null = null;
 	private errorPlaceholder: HTMLLIElement|null = null;
