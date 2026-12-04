@@ -1,4 +1,5 @@
 import isString from 'lodash.isstring';
+import template from 'lodash.template';
 import {StyleHelpers} from './helpers';
 import {FieldErrorPlaceholder} from './Widget';
 import {appendTooltip, appearTooltip} from './tooltip';
@@ -32,6 +33,7 @@ class DjangoTranslateable implements Inducible {
 	private readonly setAsCanonicalButton: HTMLButtonElement;
 	private readonly errorPlaceholder: FieldErrorPlaceholder;
 	private readonly baseSelector = 'django-formset .dj-translatable-wrapper';
+	private labelTemplate?: Function;
 	public readonly endpoint: string|null;
 	private autoTranslate: boolean = false;
 	private readonly CSRFToken: string|null;
@@ -45,6 +47,10 @@ class DjangoTranslateable implements Inducible {
 		this.wrapperElement = wrapperElement;
 		this.fieldGroup = fieldGroup;
 		const label = inputElement.labels?.item(0) ?? null;
+		if (label && /<%=\s*language\s*%>/.test(label.innerText)) {
+			this.labelTemplate = template(label.innerText);
+			this.renderLabel('');  // prevent flickering
+		}
 		const formsetElement = inputElement.closest('django-formset');
 		if (!formsetElement)
 			throw new Error(`Attempt to initialize ${this} outside <django-formset>`);
@@ -83,13 +89,14 @@ class DjangoTranslateable implements Inducible {
 	}
 
 	private register() {
-		this.inputElement.form.addEventListener('django-formset-connected', (event: Event) => {
+		this.inputElement.form?.addEventListener('django-formset-connected', (event: Event) => {
 			if (!(event instanceof CustomEvent))
 				return;
 			console.log(`DjangoTranslateable: formset connected for ${this.fieldName}`);
 			const form = event.detail.form as DjangoForm;
 			form.formset.registerInducer(this);
 			this.currentLanguageCode = form.formset.currentLanguageCode;
+			this.renderLabel(this.currentLanguageCode);
 		}, {once: true});
 	}
 
@@ -104,6 +111,13 @@ class DjangoTranslateable implements Inducible {
 		};
 		this.entries[languageCode] = {...entry, ...updates};
 		return this.entries[languageCode];
+	}
+
+	private renderLabel(languageCode: string) {
+		const label = this.inputElement.labels?.item(0) ?? null;
+		if (this.labelTemplate && label) {
+			label.innerHTML = this.labelTemplate({language: languageCode});
+		}
 	}
 
 	private setAsAccepted = (event: Event) => {
@@ -285,6 +299,7 @@ class DjangoTranslateable implements Inducible {
 		entry = this.updateOrCreateEntry(this.currentLanguageCode);
 		this.inputElement.required = entry.required;
 		this.inputElement.value = entry.value;
+		this.renderLabel(this.currentLanguageCode);
 		const touched = entry.touched && this.inputElement.value.length > 0;
 		if (args[0]?.element instanceof HTMLButtonElement) {
 			// when using the LanguageChooser, we want to reset the submitted state of the field group,

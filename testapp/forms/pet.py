@@ -27,7 +27,13 @@ class PetForm(forms.Form):
 class PetModelForm(ModelForm):
     language_chooser = LanguageChooser()
     species = TranslatableField(
-        label=_("Species"),
+        label=_("Species (<%= language %>)"),
+        canonical_languages=['de'],
+        required_languages=['en', 'de'],
+        auto_translate_languages=['fr', 'es'],
+    )
+    kind = TranslatableField(
+        label=_("Kind"),
         canonical_languages=['de'],
         required_languages=['en', 'de'],
         auto_translate_languages=['fr', 'es'],
@@ -35,4 +41,4 @@ class PetModelForm(ModelForm):
 
     class Meta:
         model = PetModel
-        fields = ['language_chooser', 'species', 'nickname']
+        fields = ['language_chooser', 'species', 'nickname', 'kind']
