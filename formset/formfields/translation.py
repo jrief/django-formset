@@ -48,15 +48,20 @@ class TranslatableField(MultiValueMixin, MultiValueField):
     required_languages = []
     auto_translate_languages = []
 
-    def __init__(self, *args, **kwargs):
-        canonical_languages = kwargs.pop('canonical_languages', None)
+    def __init__(
+        self,
+        canonical_languages=None,
+        required_languages=None,
+        auto_translate_languages=None,
+        *args,
+        **kwargs
+    ):
         if canonical_languages is not None:
             self.canonical_languages = canonical_languages
-        self.required_languages = kwargs.pop(
-            'required_languages',
-            [lang_code for lang_code, _ in settings.LANGUAGES],
-        )
-        auto_translate_languages = kwargs.pop('auto_translate_languages', None)
+        if required_languages is None:
+            self.required_languages = [lang_code for lang_code, _ in settings.LANGUAGES]
+        else:
+            self.required_languages = required_languages
         if auto_translate_languages is not None:
             self.auto_translate_languages = auto_translate_languages
         kwargs['require_all_fields'] = False

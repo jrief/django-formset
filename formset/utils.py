@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Model, ObjectDoesNotExist, QuerySet
@@ -316,3 +316,36 @@ class MultiValueMixin:
     """
     base_field = None
     widget = None
+    show_condition = None
+    hide_condition = None
+    disable_condition = None
+
+    def __init__(
+        self,
+        fields,
+        show_condition=None,
+        hide_condition=None,
+        disable_condition=None,
+        *args,
+        **kwargs
+    ):
+        if show_condition and hide_condition:
+            msg = f"class {self.__class__} can accept either `show_condition` or `hide_condition`, but not both."
+            raise ImproperlyConfigured(msg)
+        if show_condition:
+            self.show_condition = show_condition
+        elif hide_condition:
+            self.hide_condition = hide_condition
+        if disable_condition:
+            self.disable_condition = disable_condition
+        super().__init__(fields, *args, **kwargs)
+
+    def widget_attrs(self, widget):
+        attrs = super().widget_attrs(widget)
+        if self.show_condition:
+            attrs['df-show'] = self.show_condition
+        elif self.hide_condition:
+            attrs['df-hide'] = self.hide_condition
+        if self.disable_condition:
+            attrs['df-disable'] = self.disable_condition
+        return attrs
