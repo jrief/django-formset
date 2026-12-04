@@ -357,17 +357,18 @@ export class LanguageChooserElement extends HTMLElement implements Inducible {
 	}
 
 	private register() {
-		const formElement = document.getElementById(this.getAttribute('form'));
+		const formElement = document.getElementById(this.getAttribute('form') ?? '');
 		if (!(formElement instanceof HTMLFormElement))
 			throw new Error(`${this} must be wrapped inside a <django-formset>`);
 		formElement.addEventListener('django-formset-connected', (event: Event) => {
 			if (!(event instanceof CustomEvent))
 				return;
-			this.#djangoForm = event.detail.form as DjangoForm;
-			this.#djangoForm.formset.registerInducer(this);
+			const form = event.detail.form as DjangoForm;
+			form.formset.registerInducer(this);
+			this.#djangoForm = form;
 			requestIdleCallback(() => {
 				// triggers an initial updateOperability() call to set the current language on all translatable fields
-				this.#djangoForm.formset.updateOperability(this, 'currentLanguage', document.documentElement.lang);
+				form.formset.updateOperability(this, 'currentLanguage', document.documentElement.lang);
 			});
 		}, {once: true});
 	}

@@ -1,5 +1,6 @@
 {% spaceless %}
 <django-language-chooser{% include "django/forms/widgets/attrs.html" %}>
+{% block tablist %}
 	<ul role="tablist">
 {% for language in languages %}
 		<li role="tab" data-language="{{ language.code }}">
@@ -7,5 +8,6 @@
 		</li>
 {% endfor %}
 	</ul>
+{% endblock %}
 </django-language-chooser>
 {% endspaceless %}
