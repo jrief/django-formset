@@ -47,7 +47,7 @@ class DjangoTranslateable implements Inducible {
 		this.wrapperElement = wrapperElement;
 		this.fieldGroup = fieldGroup;
 		const label = inputElement.labels?.item(0) ?? null;
-		if (label && /<%=\s*language\s*%>/.test(label.innerText)) {
+		if (label) {
 			this.labelTemplate = template(label.innerText);
 		}
 		const formsetElement = inputElement.closest('django-formset');
@@ -315,6 +315,7 @@ class DjangoTranslateable implements Inducible {
 		this.fieldGroup.classList.toggle('dj-dirty', entry.dirty);
 		this.fieldGroup.classList.toggle('dj-pristine', !entry.dirty);
 		this.fieldGroup.classList.toggle('dj-required', entry.required);
+		this.inputElement.classList.toggle('dj-canonical-language', entry.canonical);
 		this.inputElement.classList.toggle('dj-canonical-value', entry.state === State.CANONICAL);
 		this.inputElement.classList.toggle('dj-fuzzy-value', entry.state === State.FUZZY);
 		this.inputElement.classList.toggle('dj-auto-translated', entry.state === State.AUTO);

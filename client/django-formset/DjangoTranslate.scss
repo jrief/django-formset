@@ -28,6 +28,10 @@ django-formset {
 		}
 	}
 
+	label:has(+ .dj-translatable-wrapper > input[is="django-translatable"].dj-canonical-language) {
+		text-decoration: underline;
+	}
+
 	.dj-translatable-wrapper {
 		position: relative;
 		padding-bottom: calc(2 * var(--border-width));

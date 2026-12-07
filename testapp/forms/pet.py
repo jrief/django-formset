@@ -27,7 +27,7 @@ class PetForm(forms.Form):
 class PetModelForm(ModelForm):
     language_chooser = LanguageChooser()
     species = TranslatableField(
-        label=_("Species (<%= language %>)"),
+        label=_("Species (${language})"),
         canonical_languages=['de'],
         required_languages=['en', 'de'],
         auto_translate_languages=['fr', 'es'],
