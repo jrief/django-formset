@@ -13,6 +13,7 @@ class PetModel(models.Model):
         verbose_name=_("Nickname"),
         max_length=50,
     )
+    i18n = models.JSONField()
     created_by = models.CharField(
         editable=False,
         max_length=40,

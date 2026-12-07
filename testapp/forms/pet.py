@@ -33,12 +33,15 @@ class PetModelForm(ModelForm):
         auto_translate_languages=['fr', 'es'],
     )
     kind = TranslatableField(
-        label=_("Kind"),
-        canonical_languages=['de'],
-        required_languages=['en', 'de'],
-        auto_translate_languages=['fr', 'es'],
+        label=_("Kind (${language})"),
+        # canonical_languages=['de'],
+        # required_languages=['en', 'de'],
+        # auto_translate_languages=['fr', 'it'],
     )
 
     class Meta:
         model = PetModel
-        fields = ['language_chooser', 'species', 'nickname', 'kind']
+        fields = ['language_chooser', 'species', 'nickname', 'i18n']
+        fields_map = {
+            'i18n': ['kind'],
+        }
