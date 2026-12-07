@@ -10,7 +10,7 @@ class State(enum.IntEnum):
     FUZZY = 1  # the canonical value has changed since this translation was last accepted
     AUTO = 2  # the current value was auto-translated from the canonical value
     ACCEPTED = 3  # the user accepted this translation
-    CANONICAL = 4  # the current value is the canonical value -- unique across
+    CANONICAL = 4  # the entry contains the current canonical value -- unique across all translation entries
 
 
 class LanguageChooserTabset(Widget):

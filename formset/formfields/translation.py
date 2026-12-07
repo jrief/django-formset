@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.forms.fields import CharField, Field, MultiValueField
 from django.utils.translation import gettext_lazy as _, get_language_info, get_supported_language_variant
 
+from formset.translation.settings import default_settings
 from formset.utils import HolderMixin, MultiValueMixin
 from formset.widgets.translation import LanguageChooserTabset, State, TranslatableInput
 
@@ -44,9 +45,9 @@ class TranslatableField(MultiValueMixin, MultiValueField):
     base_field = CharField
     widget = TranslatableInput
 
-    canonical_languages = [settings.LANGUAGE_CODE]
-    required_languages = []
-    auto_translate_languages = []
+    canonical_languages = default_settings['CANONICAL_LANGUAGES']
+    required_languages = default_settings['REQUIRED_LANGUAGES']
+    auto_translate_languages = default_settings['AUTO_TRANSLATE_LANGUAGES']
 
     def __init__(
         self,
@@ -60,9 +61,7 @@ class TranslatableField(MultiValueMixin, MultiValueField):
     ):
         if canonical_languages is not None:
             self.canonical_languages = canonical_languages
-        if required_languages is None:
-            self.required_languages = [lang_code for lang_code, _ in settings.LANGUAGES]
-        else:
+        if required_languages is not None:
             self.required_languages = required_languages
         if auto_translate_languages is not None:
             self.auto_translate_languages = auto_translate_languages

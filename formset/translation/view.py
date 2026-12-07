@@ -1,6 +1,7 @@
-from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.http.response import HttpResponseBadRequest, JsonResponse
+
+from formset.translation.settings import default_settings
 
 try:
     import deepl
@@ -14,8 +15,8 @@ class AutoTranslateResponseMixin:
     which requires server side translation of the field's content.
     """
     translator = (
-        deepl.DeepLClient(settings.DEEPL_AUTH_KEY, proxy=settings.DEEPL_HTTP_PROXY)
-        if deepl and settings.DEEPL_AUTH_KEY else None
+        deepl.DeepLClient(default_settings['DEEPL_AUTH_KEY'], proxy=default_settings['DEEPL_HTTP_PROXY'])
+        if deepl and default_settings['DEEPL_AUTH_KEY'] else None
     )
 
     def post(self, request, **kwargs):
