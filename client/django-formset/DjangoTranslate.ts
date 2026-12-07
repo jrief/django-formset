@@ -49,7 +49,6 @@ class DjangoTranslateable implements Inducible {
 		const label = inputElement.labels?.item(0) ?? null;
 		if (label && /<%=\s*language\s*%>/.test(label.innerText)) {
 			this.labelTemplate = template(label.innerText);
-			this.renderLabel('');  // prevent flickering
 		}
 		const formsetElement = inputElement.closest('django-formset');
 		if (!formsetElement)
@@ -66,7 +65,12 @@ class DjangoTranslateable implements Inducible {
 		this.fieldName = `${formName}.${inputElement.getAttribute('name')}`;
 		this.autoTranslate = this.inputElement.hasAttribute('auto-translate');
 		this.CSRFToken = formsetElement.getAttribute('csrf-token');
-		this.initialValues = JSON.parse(this.inputElement.dataset.initialValues ?? '{}');
+		const initialValues = this.inputElement.dataset.initialValues;
+		if (initialValues?.startsWith('{') && initialValues?.endsWith('}')) {
+			this.initialValues = JSON.parse(initialValues);
+		} else {
+			this.initialValues = {};
+		}
 		this.styleSheet = StyleHelpers.stylesAreInstalled(this.baseSelector) ?? this.transferStyles();
 		this.initialize();
 		this.register();
