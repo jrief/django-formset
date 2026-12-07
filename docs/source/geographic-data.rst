@@ -584,7 +584,7 @@ a richtext editor and vice versa.
 	:view-function: RichTextWithGeoMapView.as_view(extra_context={'framework': 'bootstrap', 'pre_id': 'richtext-with-geomap-result'}, form_kwargs={'auto_id': 'rtgm_id_%s'})
 	:hide-code:
 
-	from formset.views import RichtextConversionResponseMixin 
+	from formset.richtext.view import RichtextConversionResponseMixin 
 
 	class RichTextWithGeoMapView(RichtextConversionResponseMixin, FormView):
 	    template_name = "form.html"

@@ -13,7 +13,10 @@ class AutoTranslateResponseMixin:
     Add this mixin to any Django View class using forms containing a translatable field
     which requires server side translation of the field's content.
     """
-    translator = deepl.DeepLClient(settings.DEEPL_AUTH_KEY, proxy=settings.DEEPL_HTTP_PROXY) if deepl else None
+    translator = (
+        deepl.DeepLClient(settings.DEEPL_AUTH_KEY, proxy=settings.DEEPL_HTTP_PROXY)
+        if deepl and settings.DEEPL_AUTH_KEY else None
+    )
 
     def post(self, request, **kwargs):
         if request.headers.get('X-Request-Source') == 'AutoTranslate':

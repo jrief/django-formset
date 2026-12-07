@@ -27,7 +27,8 @@ from docutils.writers import get_writer_class
 
 from formset.calendar import CalendarResponseMixin
 from formset.forms import DeclarativeFieldsetMetaclass, FormsetModelFormMetaclass, FormMixin
-from formset.translation import AutoTranslateResponseMixin
+from formset.translation.view import AutoTranslateResponseMixin
+from formset.richtext.view import RichtextConversionResponseMixin
 from formset.views import (
     FileUploadMixin,
     IncompleteSelectResponseMixin,
@@ -36,7 +37,6 @@ from formset.views import (
     FormViewMixin,
     EditCollectionView,
     BulkEditCollectionView,
-    RichtextConversionResponseMixin,
 )
 
 from testapp.demo_helpers import SessionFormCollectionViewMixin
