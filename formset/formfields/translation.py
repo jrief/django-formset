@@ -53,6 +53,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
         canonical_languages=None,
         required_languages=None,
         auto_translate_languages=None,
+        max_length=None,
+        min_length=None,
         *args,
         **kwargs
     ):
@@ -71,6 +73,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
                 self.base_field(
                     label="Translation",
                     required=(lang_code in self.required_languages),
+                    max_length=max_length,
+                    min_length=min_length,
                 )
             )
             widgets[lang_code] = fields[-1].widget
@@ -104,6 +108,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
                 errors[f'currentLanguage:{lang}'] = field.error_messages['required']
                 continue
             try:
+                if not (isinstance(field_value, list) and len(field_value) == 2):
+                    raise ValidationError("Translatable field expects a list of length 2 as value.")
                 if field_value[0] not in State:
                     raise ValidationError(self.error_messages['invalid'], code='invalid')
                 clean_data[lang] = [field_value[0], field.clean(field_value[1])]
@@ -113,7 +119,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
                 errors[f'currentLanguage:{lang}'] = e.error_list
         if any(errors.values()):
             raise ValidationError(errors)
-
+        if len([state for state, _ in clean_data.values() if state == State.CANONICAL]) > 1:
+            raise ValidationError("Translatable field expects only one canonical value.")
         return clean_data
 
     def compress(self, data_list):
