@@ -1,4 +1,4 @@
-from django.forms import forms, fields, ModelForm
+from django.forms import forms, fields, widgets, ModelForm
 from django.utils.translation import gettext_lazy as _
 
 from formset.formfields.translation import LanguageChooser, TranslatableField
@@ -28,20 +28,21 @@ class PetModelForm(ModelForm):
     language_chooser = LanguageChooser()
     species = TranslatableField(
         label=_("Species (${language})"),
-        canonical_languages=['de'],
+        canonical_languages=['en', 'de'],
         required_languages=['en', 'de'],
-        auto_translate_languages=['fr', 'es'],
+        auto_translate_languages=['de', 'fr', 'es', 'it', 'en'],
     )
-    kind = TranslatableField(
-        label=_("Kind (${language})"),
-        # canonical_languages=['de'],
-        # required_languages=['en', 'de'],
-        # auto_translate_languages=['fr', 'it'],
+    description = TranslatableField(
+        label=_("Description (${language})"),
+        widget=widgets.Textarea,
+        canonical_languages=['de'],
+        required_languages=[],
+        auto_translate_languages=['it'],
     )
 
     class Meta:
         model = PetModel
-        fields = ['language_chooser', 'species', 'nickname', 'i18n']
+        fields = ['language_chooser', 'nickname', 'species', 'i18n']
         fields_map = {
-            'i18n': ['kind'],
+            'i18n': ['description'],
         }

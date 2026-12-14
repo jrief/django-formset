@@ -6,6 +6,7 @@ from .company import Company, Department, Team
 from .component import Component
 from .county import County, CountyUnnormalized, State
 from .event import EventSeriesModel, EventOccurrenceModel
+from .instruction import InstructionModel
 from .issue import IssueModel
 from .page import PageModel
 from .person import PersonModel, UserContact

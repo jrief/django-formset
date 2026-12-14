@@ -4,6 +4,9 @@ from django.views.generic import TemplateView
 from django.template.loader import render_to_string
 from django.utils.html import strip_spaces_between_tags
 
+from formset.richtext import extract_text_from_content
+
+from testapp.forms.advertisement import initial_json
 from testapp.models import PageModel
 
 
@@ -395,3 +398,175 @@ def test_render_custom_hyperlink(loaded_pages_once):
     }}
     html = render_to_string('testapp/tiptap.html', context)
     assert html == f'<p>Click on this <a href="{page.get_absolute_url()}">page</a></p>'
+
+
+def test_extract_text_from_content():
+    tiptap_json = {
+        "type": "doc",
+        "content": [
+            {
+                "type": "heading",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": "",
+                    "level": 2
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Hi there,"
+                    }
+                ]
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": ""
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "this is a "
+                    },
+                    {
+                        "type": "text",
+                        "marks": [
+                            {
+                                "type": "italic"
+                            }
+                        ],
+                        "text": "basic"
+                    },
+                    {
+                        "type": "text",
+                        "text": " example of "
+                    },
+                    {
+                        "type": "text",
+                        "marks": [
+                            {
+                                "type": "bold"
+                            }
+                        ],
+                        "text": "Tiptap"
+                    },
+                    {
+                        "type": "text",
+                        "text": ". Sure, there are all kind of basic text styles you'd probably expect from a text editor. But wait until you see the lists:"
+                    }
+                ]
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": ""
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "That's a bullet list with one …"
+                    }
+                ]
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": ""
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "… or two list items."
+                    }
+                ]
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": ""
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Isn't that great? And all of that is editable. But wait, there's more. Let's try a code block:"
+                    }
+                ]
+            },
+            {
+                "type": "codeBlock",
+                "attrs": {
+                    "language": "css"
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "body {\n  display: none;\n}"
+                    }
+                ]
+            },
+            {
+                "type": "paragraph",
+                "attrs": {
+                    "cssClasses": "",
+                    "textdent": None,
+                    "textMargin": 0,
+                    "textAlign": ""
+                },
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "I know, I know, this is impressive. It's only the tip of the iceberg though. Give it a try and click a little bit around. Don't forget to check the other examples too."
+                    }
+                ]
+            },
+            {
+                "type": "blockquote",
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "attrs": {
+                            "cssClasses": "",
+                            "textdent": None,
+                            "textMargin": 0,
+                            "textAlign": ""
+                        },
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "Wow, that's amazing. Good work, boy! 👏 "
+                            },
+                            {
+                                "type": "hardBreak"
+                            },
+                            {
+                                "type": "text",
+                                "text": "— Mom"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+    for counter, item in enumerate(extract_text_from_content(tiptap_json)):
+        if counter == 4:
+            item['text'] = "CKEditor"
+
+    content = extract_text_from_content(tiptap_json)
+    print([item['text'] for item in content])
+    #content = extract_text_from_content(initial_json['ad_text'])
+    #print(list(content))

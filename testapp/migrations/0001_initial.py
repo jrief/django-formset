@@ -382,6 +382,15 @@ class Migration(migrations.Migration):
                 ('species', formset.modelfields.translation.TranslatableField(verbose_name='Species')),
                 ('nickname', models.CharField(max_length=50, verbose_name='Nickname')),
                 ('created_by', models.CharField(db_index=True, editable=False, max_length=40)),
+                ('i18n', models.JSONField()),
+            ],
+        ),
+        migrations.CreateModel(
+            name='InstructionModel',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('description', formset.modelfields.translation.TranslatableField(verbose_name='Description')),
+                ('created_by', models.CharField(db_index=True, editable=False, max_length=40)),
             ],
         ),
         migrations.RunPython(initialize_opinions, reverse_code=migrations.RunPython.noop),

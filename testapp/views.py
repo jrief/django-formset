@@ -67,6 +67,7 @@ from testapp.forms.customer import CustomerForm
 from testapp.forms.event import EventOccurrenceCollection, EventSeriesCollection
 from testapp.forms.gallerycollection import GalleryCollection
 from testapp.forms.galleryform import GalleryImageForm
+from testapp.forms.instructions import InstructionModelForm
 from testapp.forms.issue import EditIssueCollection, EditIssueManyCollection
 from testapp.forms.moment import MomentBoxForm, MomentCalendarForm, MomentInputForm, MomentPickerForm
 from testapp.forms.moon import MoonForm, MoonCalendarRenderer
@@ -92,7 +93,7 @@ from testapp.forms.user import UserCollection, UserExtensionCollection
 from testapp.forms.upload import UploadForm
 from testapp.forms.wedding import WeddingForm
 from testapp.models import (
-    BlogModel, ChurchModel, Company, EventSeriesModel, IssueModel, PersonModel, PageModel, PollModel,
+    BlogModel, ChurchModel, Company, EventSeriesModel, IssueModel, InstructionModel, PersonModel, PageModel, PollModel,
     PetModel, ProductModel, Reporter, User
 )
 from testapp.models.gallery import Gallery
@@ -704,6 +705,10 @@ urlpatterns = [
     path('booking.dualpicker', DemoFormView.as_view(
         form_class=BookingDualPickerForm,
     ), name='booking.dualpicker'),
+    path('instructions', DemoModelFormView.as_view(
+        form_class=InstructionModelForm,
+        model=InstructionModel,
+    ), name='instructions'),
     path('schedule.box', DemoFormView.as_view(
         form_class=ScheduleBoxForm,
     ), name='schedule.box'),
