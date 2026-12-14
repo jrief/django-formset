@@ -22,6 +22,8 @@ $django-formset-shadow-invalid: 'rgb(' + #{color.red($django-formset-alert), col
 $django-formset-shadow-warning: 'rgb(' + #{color.red($django-formset-warning), color.green($django-formset-warning), color.blue($django-formset-warning)} + ', 0.25)';
 $django-formset-color-valid: 'rgb(' + #{color.red($django-formset-success), color.green($django-formset-success), color.blue($django-formset-success)} + ')';
 
+// Translatable
+$translatable-notify-color: light-dark(hsl(213, 96%, 64%), hsl(213, 96%, 36%));
 
 // Tooltip
 $django-formset-tooltip-background: var(--django-formset-fg-color);

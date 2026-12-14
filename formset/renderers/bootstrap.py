@@ -123,7 +123,6 @@ class FormRenderer(DefaultFormRenderer):
         'formset/default/widgets/range.html': _amend_range_input,
         'formset/default/widgets/selectize.html': _amend_select,
         'formset/default/widgets/selectize_country.html': _amend_select,
-        'formset/default/widgets/translatable.html': _amend_input,
         'formset/default/widgets/dual_selector.html': _amend_dual_selector,
         'formset/default/widgets/geomap.html': _amend_input,
         'formset/default/widgets/richtextarea.html': _amend_input,

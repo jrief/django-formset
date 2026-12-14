@@ -312,10 +312,8 @@ class CollectionFieldMixin:
 
 class MultiValueMixin:
     """
-    Mixin class to be added to MultiValueField if it used as a field holding a FormCollection.
+    Mixin class to be added to MultiValueField.
     """
-    base_field = None
-    widget = None
     show_condition = None
     hide_condition = None
     disable_condition = None

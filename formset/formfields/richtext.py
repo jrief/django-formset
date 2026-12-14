@@ -9,6 +9,7 @@ class RichTextField(JSONField):
     """
     upload_to = ''
     storage = None
+    widget = RichTextarea
 
     def __init__(self, widget=None, upload_to=None, storage=None, *args, **kwargs):
         if isinstance(widget, RichTextarea):
@@ -40,6 +41,14 @@ class RichTextField(JSONField):
             raise ValueError("Invalid value: Expected a dictionary.")
         if value.get('type') != 'doc' or not isinstance(value.get('content'), list):
             raise ValueError("Invalid value: Expected a document with content.")
+
+        from formset.richtext.validators import count_text_length
+        print("Counting text length for validation: {}".format(count_text_length(value)))
+
+    def widget_attrs(self, widget):
+        attrs = super().widget_attrs(widget)
+        attrs['is'] = 'django-richtext'
+        return attrs
 
     def clean(self, value):
         value = super().clean(value)

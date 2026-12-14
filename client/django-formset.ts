@@ -86,22 +86,31 @@ function domLookup(fragmentRoot: Document|DocumentFragment, isTemplate: boolean=
 			}).catch(err => reject(err));
 		}));
 	}
-	if (fragmentRoot.querySelector('textarea[is="django-richtext"]')) {
+	const richtextComponents = ['django-richtext', 'django-translatable-richtext'];
+	if (fragmentRoot.querySelector(richtextComponents.map(rtc => `textarea[is="${rtc}"]`).join(', '))) {
 		promises.push(new Promise((resolve, reject) => {
-			import('./django-formset/RichtextArea').then(({RichTextAreaElement}) => {
-				const textareaElements = fragmentRoot.querySelectorAll('textarea[is="django-richtext"]');
-				window.customElements.whenDefined('django-richtext').then(() => {
-					Promise.all(Array.from(textareaElements).map(textareaElement => new Promise<void>(resolve => {
-						if (isTemplate || (textareaElement as any).isInitialized) {
-							resolve();
-						} else {
-							textareaElement.addEventListener('connected', () => resolve(), {once: true});
-						}
-					}))).then(() => resolve());
-				}).then(() => resolve());
+			import('./django-formset/RichtextArea').then(({RichTextAreaElement, TranslatableRichTextAreaElement}) => {
+				const promises: Promise<void>[] = [];
+				for (const webcomponent of richtextComponents) {
+					const textareaElements = fragmentRoot.querySelectorAll(`textarea[is="${webcomponent}"]`);
+					if (textareaElements.length === 0) continue;
+					promises.push(window.customElements.whenDefined(webcomponent).then(() => {
+						Promise.all(Array.from(textareaElements).map(textareaElement => new Promise<void>(resolve => {
+							if (isTemplate || (textareaElement as any).isInitialized) {
+								resolve();
+							} else {
+								textareaElement.addEventListener('connected', () => resolve(), {once: true});
+							}
+						}))).then(() => resolve());
+					}));
+				}
 				if (!(window.customElements.get('django-richtext') instanceof Function)) {
 					window.customElements.define('django-richtext', RichTextAreaElement, {extends: 'textarea'});
 				}
+				if (!(window.customElements.get('django-translatable-richtext') instanceof Function)) {
+					window.customElements.define('django-translatable-richtext', TranslatableRichTextAreaElement, {extends: 'textarea'});
+				}
+				Promise.all(promises).then(() => resolve());
 			}).catch(err => reject(err));
 		}));
 	}
@@ -112,18 +121,22 @@ function domLookup(fragmentRoot: Document|DocumentFragment, isTemplate: boolean=
 			}).catch(err => reject(err));
 		}));
 	}
-	if (fragmentRoot.querySelector('django-language-chooser, input[is="django-translatable"]')) {
+	if (fragmentRoot.querySelector('django-language-chooser, [is="django-translatable-input"], [is="django-translatable-textarea"]')) {
 		promises.push(new Promise((resolve, reject) => {
-			import('./django-formset/DjangoTranslate').then(({LanguageChooserElement, TranslatableInputElement}) => {
+			import('./django-formset/DjangoTranslate').then(({LanguageChooserElement, TranslatableInputElement, TranslatableTextAreaElement}) => {
 				Promise.all([
 					window.customElements.whenDefined('django-language-chooser'),
-					window.customElements.whenDefined('django-translatable'),
+					window.customElements.whenDefined('django-translatable-input'),
+					window.customElements.whenDefined('django-translatable-textarea'),
 				]).then(() => resolve());
 				if (!(window.customElements.get('django-language-chooser') instanceof Function)) {
 					window.customElements.define('django-language-chooser', LanguageChooserElement);
 				}
-				if (!(window.customElements.get('django-translatable') instanceof Function)) {
-					window.customElements.define('django-translatable', TranslatableInputElement, {extends: 'input'});
+				if (!(window.customElements.get('django-translatable-input') instanceof Function)) {
+					window.customElements.define('django-translatable-input', TranslatableInputElement, {extends: 'input'});
+				}
+				if (!(window.customElements.get('django-translatable-textarea') instanceof Function)) {
+					window.customElements.define('django-translatable-textarea', TranslatableTextAreaElement, {extends: 'textarea'});
 				}
 			}).catch(err => reject(err));
 		}));

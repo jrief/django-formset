@@ -3,9 +3,10 @@ from django.core.exceptions import ValidationError
 from django.forms.fields import CharField, Field, MultiValueField
 from django.utils.translation import gettext_lazy as _, get_language_info, get_supported_language_variant
 
+from formset.translation import State
 from formset.translation.settings import default_settings
 from formset.utils import HolderMixin, MultiValueMixin
-from formset.widgets.translation import LanguageChooserTabset, State, TranslatableInput
+from formset.widgets.translation import LanguageChooserTabset, TranslatableWrapper
 
 
 class LanguageChooser(HolderMixin, Field):
@@ -42,8 +43,7 @@ class TranslatableField(MultiValueMixin, MultiValueField):
     default_error_messages = {
         'incomplete': _("A value is required here."),
     }
-    base_field = CharField
-    widget = TranslatableInput
+    widget = TranslatableWrapper
 
     canonical_languages = default_settings['CANONICAL_LANGUAGES']
     required_languages = default_settings['REQUIRED_LANGUAGES']
@@ -51,6 +51,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
 
     def __init__(
         self,
+        field=None,
+        widget=None,
         canonical_languages=None,
         required_languages=None,
         auto_translate_languages=None,
@@ -59,6 +61,8 @@ class TranslatableField(MultiValueMixin, MultiValueField):
         *args,
         **kwargs
     ):
+        base_field = field if field else CharField
+        base_widget = widget if widget else base_field.widget
         if canonical_languages is not None:
             self.canonical_languages = canonical_languages
         if required_languages is not None:
@@ -69,21 +73,20 @@ class TranslatableField(MultiValueMixin, MultiValueField):
         fields, widgets = [], {}
         for lang_code, _ in settings.LANGUAGES:
             fields.append(
-                self.base_field(
+                base_field(
                     label="Translation",
                     required=(lang_code in self.required_languages),
                     max_length=max_length,
                     min_length=min_length,
+                    widget=base_widget,
                 )
             )
-            widgets[lang_code] = fields[-1].widget
-        kwargs.setdefault('widget', self.widget(widgets=widgets))
-        super().__init__(fields, *args, **kwargs)
+            widgets[lang_code] = base_widget
+        super().__init__(fields, widget=self.widget(widgets=widgets), *args, **kwargs)
 
     def widget_attrs(self, widget):
         attrs = super().widget_attrs(widget)
         attrs.update({
-            'is': 'django-translatable',
             'data-canonical-languages': ','.join(self.canonical_languages),
             'data-required-languages': ','.join(self.required_languages),
             'auto-translate': len(self.auto_translate_languages) > 0,

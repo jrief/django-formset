@@ -1,16 +1,10 @@
-import enum
 import json
 
 from django.core.serializers.json import DjangoJSONEncoder
-from django.forms.widgets import MultiWidget, Widget
+from django.forms.widgets import MultiWidget, Textarea, Widget
 
-
-class State(enum.IntEnum):
-    UNSET = 0  # the user has not yet entered any value into this translation field
-    FUZZY = 1  # the canonical value has changed since this translation was last accepted
-    AUTO = 2  # the current value was auto-translated from the canonical value
-    ACCEPTED = 3  # the user accepted this translation
-    CANONICAL = 4  # the entry contains the current canonical value -- unique across all translation entries
+from formset.translation import State
+from formset.widgets.richtext import RichTextarea
 
 
 class LanguageChooserTabset(Widget):
@@ -26,9 +20,9 @@ class LanguageChooserTabset(Widget):
         return context
 
 
-class TranslatableInput(MultiWidget):
+class TranslatableWrapper(MultiWidget):
     """
-    A widget that renders a textarea for each language in the current site.
+    A widget that renders a wrapper for a subwidget
     """
     template_name = 'formset/default/widgets/translatable.html'
 
@@ -37,13 +31,31 @@ class TranslatableInput(MultiWidget):
         self.widgets = [w() if isinstance(w, type) else w for w in widgets.values()]
         super(MultiWidget, self).__init__(attrs)  # grandparent super
 
+    def build_attrs(self, base_attrs, extra_attrs=None):
+        attrs = super().build_attrs(base_attrs, extra_attrs)
+        if isinstance(self.widgets[0], RichTextarea):
+            attrs.setdefault('is', 'django-translatable-richtext')
+        elif isinstance(self.widgets[0], Textarea):
+            attrs.setdefault('is', 'django-translatable-textarea')
+        else:
+            attrs.setdefault('is', 'django-translatable-input')
+        return attrs
+
     def get_context(self, name, value, attrs):
         if not isinstance(value, dict):
             value = self.decompress(value)
         context = super(MultiWidget, self).get_context(name, value, attrs)  # grandparent super
-        context['widget']['attrs']['data-initial-values'] = context['widget'].pop('value')
-        context['widget']['type'] = 'text'
         return context
+
+    def render(self, name, value, attrs=None, renderer=None):
+        """Render the wrapper as an HTML string."""
+        context = self.get_context(name, value, attrs)
+        if value:
+            context['widget']['attrs']['data-content'] = json.dumps(value, cls=DjangoJSONEncoder)
+        elif isinstance(self.widgets[0], RichTextarea):
+            context['widget']['attrs']['data-content'] = '{}'
+        context['subwidget'] = self.widgets[0].render(name, None, attrs=context['widget']['attrs'], renderer=renderer)
+        return self._render(self.template_name, context, renderer)
 
     def id_for_label(self, id_):
         return id_

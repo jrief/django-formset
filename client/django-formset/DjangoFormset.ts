@@ -49,7 +49,7 @@ function isTruthy(expression: any) : boolean {
 	return Boolean(expression);
 }
 
-function hasRecordValue(input: HTMLInputElement): input is HTMLInputElement & {valueAsRecord: Record<string, any>} {
+function hasRecordValue(input: HTMLInputElement|HTMLTextAreaElement): input is (HTMLInputElement|HTMLTextAreaElement) & {valueAsRecord: Record<string, any>} {
 	return 'valueAsRecord' in input;
 }
 
@@ -186,29 +186,30 @@ class FieldGroup {
 			if (element.type === 'file') {
 				return this.fileUploader!.uploadedFiles;
 			}
-			if (element instanceof HTMLInputElement) {
-				if (window.customElements.get('django-datefield') && element.getAttribute('is') === 'django-datefield'
-				 || window.customElements.get('django-datecalendar') && element.getAttribute('is') === 'django-datecalendar'
-				 || window.customElements.get('django-datepicker') && element.getAttribute('is') === 'django-datepicker') {
-					const date = element.valueAsDate;
-				 	return date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '';
-				 }
-				if (window.customElements.get('django-datetimefield') && element.getAttribute('is') === 'django-datetimefield'
-				 || window.customElements.get('django-datetimecalendar') && element.getAttribute('is') === 'django-datetimecalendar'
-				 || window.customElements.get('django-datetimepicker') && element.getAttribute('is') === 'django-datetimepicker') {
-					const date = element.valueAsDate;
-				 	return date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().replace('T', ' ').slice(0, 16) : '';
+			const webcomponentIs = element.getAttribute('is');
+			if (webcomponentIs) {
+				if (element instanceof HTMLInputElement) {
+					if (['django-datefield', 'django-datecalendar', 'django-datepicker'].includes(webcomponentIs)) {
+						const date = element.valueAsDate;
+						return date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '';
+					 }
+					if (['django-datetimefield', 'django-datetimecalendar', 'django-datetimepicker'].includes(webcomponentIs)) {
+						const date = element.valueAsDate;
+						return date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().replace('T', ' ').slice(0, 16) : '';
+					}
+					if (['django-daterangefield', 'django-daterangecalendar', 'django-daterangepicker'].includes(webcomponentIs)) {
+						return element.value ? element.value.split(';').map(v => v.slice(0, 10)) : ['', ''];
+					}
+					if (['django-datetimerangefield', 'django-datetimerangecalendar', 'django-datetimerangepicker'].includes(webcomponentIs)) {
+						return element.value ? element.value.split(';').map(v => v.slice(0, 16)) : ['', ''];
+					}
+					if (webcomponentIs === 'django-translatable-input' && hasRecordValue(element)) {
+						return element.valueAsRecord;
+					}
 				}
-				if (window.customElements.get('django-daterangefield') && element.getAttribute('is') === 'django-daterangefield'
-				 || window.customElements.get('django-daterangecalendar') && element.getAttribute('is') === 'django-daterangecalendar'
-				 || window.customElements.get('django-daterangepicker') && element.getAttribute('is') === 'django-daterangepicker')
-					return element.value ? element.value.split(';').map(v => v.slice(0, 10)) : ['', ''];
-				if (window.customElements.get('django-datetimerangefield') && element.getAttribute('is') === 'django-datetimerangefield'
-				 || window.customElements.get('django-datetimerangecalendar') && element.getAttribute('is') === 'django-datetimerangecalendar'
-				 || window.customElements.get('django-datetimerangepicker') && element.getAttribute('is') === 'django-datetimerangepicker')
-					return element.value ? element.value.split(';').map(v => v.slice(0, 16)) : ['', ''];
-				if (window.customElements.get('django-translatable') && element.getAttribute('is') === 'django-translatable' && hasRecordValue(element))
+				if (element instanceof HTMLTextAreaElement && ['django-translatable-textarea', 'django-translatable-richtext'].includes(webcomponentIs) && hasRecordValue(element)) {
 					return element.valueAsRecord;
+				}
 			}
 			// all other input types just return their value
 			return element.value;
@@ -401,7 +402,7 @@ class FieldGroup {
 	public validate() {
 		let element: FieldElement|null = null;
 		for (element of this.fieldElements) {
-			if (element instanceof HTMLInputElement && element.hasAttribute('is')) {
+			if ((element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && element.hasAttribute('is')) {
 				// input fields converted to web components may additionally validate themselves
 				element.checkValidity();
 			}

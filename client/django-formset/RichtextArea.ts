@@ -33,6 +33,7 @@ import {TransientFormDialog} from './FormDialog';
 import {appendTooltip, appearTooltip} from './tooltip';
 import {parse} from '../build/no-comments';
 import styles from './RichtextArea.scss';
+import {DjangoTranslatable, State} from './DjangoTranslate';
 
 
 abstract class Action {
@@ -1101,7 +1102,7 @@ class RichtextArea implements Inducible {
 		}
 	}
 
-	private async createEditor(wrapperElement: HTMLElement, content: any) : Promise<Editor> {
+	private async createEditor(wrapperElement: HTMLElement, rawContent: any) : Promise<Editor> {
 		const extensions: (Extension|Mark|Node)[] = [
 			Document,
 			Paragraph,
@@ -1112,6 +1113,7 @@ class RichtextArea implements Inducible {
 		await this.registerFormDialogs(extensions);
 		this.registerPlaceholder(extensions);
 		this.registerCharacterCount(extensions);
+		const content = this.useJson ? rawContent?.type === 'doc' ? rawContent : {type: 'doc', content: []} : rawContent ?? '';
 		const editor = new Editor({
 			element: wrapperElement,
 			extensions: extensions,
@@ -1241,7 +1243,7 @@ class RichtextArea implements Inducible {
 		const contains = event.event.relatedTarget instanceof Element && this.wrapperElement.contains(event.event.relatedTarget);
 		if (contains) {
 			event.event.preventDefault();
-			event.event.stopPropagation();
+			event.event.stopImmediatePropagation();
 			return;
 		}
 
@@ -1421,5 +1423,78 @@ export class RichTextAreaElement extends HTMLTextAreaElement {
 
 	set value(val: any) {
 		this.#richtext.setValue(val);
+	}
+}
+
+
+export class TranslatableRichtextArea extends RichtextArea {
+	private readonly translatable: DjangoTranslatable;
+
+	constructor(wrapperElement: HTMLElement, textAreaElement: HTMLTextAreaElement) {
+		super(wrapperElement, textAreaElement);
+		this.translatable = new DjangoTranslatable(
+			textAreaElement,
+			() => this.getValue(),
+			value => this.setValue(value),
+		);
+	}
+
+	public connect() {
+		this.translatable.connect();
+	}
+
+	public disconnect() {
+		this.translatable.disconnect();
+		super.disconnect();
+	}
+
+	public getValueAsRecord(): Record<string, [State, FieldValue]> {
+		return this.translatable.getValueAsRecord();
+	}
+
+	public updateOperability(...args: any[]): void {
+		super.updateOperability(...args);
+		this.translatable.updateOperability(...args);
+	}
+
+	public checkValidity() : boolean {
+		return this.translatable.checkValidity();
+	}
+}
+
+
+export class TranslatableRichTextAreaElement extends HTMLTextAreaElement {
+	#isInitialized = false;
+	readonly #richtext: TranslatableRichtextArea;
+
+	constructor() {
+		super();
+		const wrapperElement = this.previousElementSibling;
+		if (!(wrapperElement instanceof HTMLElement && wrapperElement.classList.contains('dj-richtext-wrapper')))
+			throw new Error(`${this} must be a child of '<ANY class="dj-richtext-wrapper">' element.`);
+		this.#richtext = new TranslatableRichtextArea(wrapperElement, this);
+	}
+
+	connectedCallback() {
+		this.#richtext.initializedPromise.then(() => {
+			this.#isInitialized = true;
+			this.#richtext.connect();
+			this.dispatchEvent(new CustomEvent('initialized'));
+		});
+	}
+
+	disconnectedCallback() {
+		this.#richtext.disconnect();
+	}
+
+	get valueAsRecord() : FieldValue {
+		return this.#richtext.getValueAsRecord();
+	}
+
+	checkValidity(): boolean {
+		console.log("Checking validity");
+		if (!super.checkValidity())
+			return false;
+		return this.#richtext.checkValidity();
 	}
 }

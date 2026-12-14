@@ -184,7 +184,7 @@ class ModelFormMixin(FormMixin):
 
 class FormsetModelFormMetaclass(FormsetMetaclassMixin, ModelFormMetaclass):
     """
-    Modified metaclass to
+    Metaclass to be used for ModelForm classes. It extends the default ModelFormMetaclass to:
     * collect Fields and Fieldsets from the ModelForm class definition.
     * map form fields to a JSONField in the model.
     """

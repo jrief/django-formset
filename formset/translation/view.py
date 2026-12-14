@@ -1,6 +1,8 @@
 from django.core.exceptions import ImproperlyConfigured
 from django.http.response import HttpResponseBadRequest, JsonResponse
 
+from formset.formfields.richtext import RichTextField
+from formset.richtext import extract_text_from_content
 from formset.translation.settings import default_settings
 
 try:
@@ -28,19 +30,35 @@ class AutoTranslateResponseMixin:
             if not (field and source_language and source_text and target_languages):
                 return HttpResponseBadRequest("Missing required parameters for auto translation")
             target_languages = target_languages.intersection(field.auto_translate_languages)
-            translations = self.fetch_auto_translations(source_language, source_text, target_languages)
+            if isinstance(field.fields[0], RichTextField):
+                source_texts = [item['text'] for item in extract_text_from_content(source_text)]
+                translations = self.fetch_auto_translations(source_language, source_texts, target_languages)
+                for language, translated_texts in translations.items():
+                    for item, text in zip(extract_text_from_content(source_text), translated_texts):
+                        assert item['type'] == 'text', "Expected text item in content"
+                        item['text'] = text
+                    translations[language] = source_text  # Reconstruct the content with translated texts
+            else:
+                translations = self.fetch_auto_translations(source_language, source_text, target_languages)
             return JsonResponse({'translations': translations})
         return super().post(request, **kwargs)
 
-    def fetch_auto_translations(self, source_language, source_text, target_languages):
+    def fetch_auto_translations(self, source_language, source_texts, target_languages):
         if not self.translator:
-            raise ImproperlyConfigured("DeepL translator is not configured. Please install the `deepl` package and set the DEEPL_AUTH_KEY in your settings.")
+            raise ImproperlyConfigured(
+                "DeepL translator is not configured. Please install the `deepl` package from PyPI and "
+                "set the DEEPL_AUTH_KEY in your settings."
+            )
         translations = {}
         for target_language in target_languages:
             result = self.translator.translate_text(
-                source_text,
+                source_texts,
                 source_lang=source_language,
                 target_lang=target_language,
             )
-            translations[target_language] = result.text
+            if isinstance(source_texts, list):
+                assert isinstance(result, list) and len(result) == len(source_texts), "Translation result does not match source texts"
+                translations[target_language] = [item.text for item in result]
+            else:
+                translations[target_language] = result.text
         return translations

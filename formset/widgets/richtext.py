@@ -56,10 +56,9 @@ class RichTextarea(Textarea):
         return value
 
     def build_attrs(self, base_attrs, extra_attrs=None):
-        return {
-            **super().build_attrs(base_attrs, extra_attrs),
-            'is': 'django-richtext',
-        }
+        attrs = super().build_attrs(base_attrs, extra_attrs)
+        attrs.setdefault('is', 'django-richtext')
+        return attrs
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)

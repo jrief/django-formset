@@ -28,7 +28,7 @@ django-formset {
 		}
 	}
 
-	label:has(+ .dj-translatable-wrapper > input[is="django-translatable"].dj-canonical-language) {
+	label:has(+ .dj-translatable-wrapper > input[is^="django-translatable"].dj-canonical-language) {
 		text-decoration: underline;
 	}
 
@@ -38,26 +38,13 @@ django-formset {
 		border: var(--border-width) var(--border-style) var(--border-color);
 		border-radius: var(--border-radius);
 
-		> input[is="django-translatable"] {
+		> [is^="django-translatable"], > .dj-richtext-wrapper {
 			margin-top: calc(-2 * var(--border-width));
 			margin-left: calc(-2 * var(--border-width));
-
-			&.dj-canonical-value {
-				text-decoration: underline;
-			}
-			&.dj-fuzzy-value {
-				text-decoration: line-through;
-			}
-			&.dj-auto-translated {
-				text-decoration: dotted underline;
-			}
 		}
 
-		> .set-as-accepted, > .set-as-canonical {
+		> [is^="django-translatable"]	~ :is(.set-as-accepted, .set-as-canonical) {
 			position: absolute;
-			top: 50%;
-			transform: translateY(calc(-50% - 2 * var(--border-width)));
-			right: 3rem;
 			opacity: 33%;
 
 			&:hover {
@@ -70,21 +57,134 @@ django-formset {
 			}
 		}
 
+		> [is="django-translatable-input"] {
+			&.dj-canonical-value {
+				text-decoration-line: underline;
+				text-decoration-color: $translatable-notify-color;
+			}
+			&.dj-fuzzy-value {
+				text-decoration-line: line-through;
+				text-decoration-color: $translatable-notify-color;
+			}
+			&.dj-auto-translated {
+				text-decoration-line: underline;
+				text-decoration-style: dotted;
+				text-decoration-color: $translatable-notify-color;
+			}
+
+			~ :is(.set-as-accepted, .set-as-canonical) {
+				top: 50%;
+				transform: translateY(calc(-50% - 2 * var(--border-width)));
+				right: 3rem;
+			}
+		}
+
+		> :is([is="django-translatable-textarea"], [is="django-translatable-richtext"]) {
+			&.dj-fuzzy-value {
+				background-image:
+					linear-gradient(
+						to right bottom,
+						transparent calc(50% - 0.5px),
+						$translatable-notify-color calc(50% - 0.5px),
+						$translatable-notify-color calc(50% + 0.5px),
+						transparent calc(50% + 0.5px)
+					),
+					linear-gradient(
+						to right top,
+						transparent calc(50% - 0.5px),
+						$translatable-notify-color calc(50% - 0.5px),
+						$translatable-notify-color calc(50% + 0.5px),
+						transparent calc(50% + 0.5px)
+					) !important;
+			}
+			&.dj-auto-translated {
+				outline: 1px dashed $translatable-notify-color;
+				outline-offset: -0.5rem;
+			}
+
+			~ :is(.set-as-accepted, .set-as-canonical) {
+				bottom: 0.75rem;
+				right: 0.75rem;
+			}
+		}
+
+		> [is="django-translatable-textarea"] {
+			&.dj-fuzzy-value {
+				background-image:
+					linear-gradient(
+						to right bottom,
+						transparent calc(50% - 0.5px),
+						$translatable-notify-color calc(50% - 0.5px),
+						$translatable-notify-color calc(50% + 0.5px),
+						transparent calc(50% + 0.5px)
+					),
+					linear-gradient(
+						to right top,
+						transparent calc(50% - 0.5px),
+						$translatable-notify-color calc(50% - 0.5px),
+						$translatable-notify-color calc(50% + 0.5px),
+						transparent calc(50% + 0.5px)
+					) !important;
+			}
+
+			&.dj-auto-translated {
+				outline: 1px dashed $translatable-notify-color;
+				outline-offset: -0.5rem;
+			}
+		}
+
+		&:has(> [is="django-translatable-textarea"].dj-canonical-value),
+		&:has(> [is="django-translatable-richtext"].dj-canonical-value) > .dj-richtext-wrapper > .ProseMirror {
+			&::after {
+				content: "★";
+				position: absolute;
+				bottom: 0.5rem;
+				right: 0.5rem;
+				color: $translatable-notify-color;
+			}
+		}
+
+		&:has(> [is="django-translatable-richtext"].dj-fuzzy-value) > .dj-richtext-wrapper > .ProseMirror {
+			background-image:
+				linear-gradient(
+					to right bottom,
+					transparent calc(50% - 0.5px),
+					$translatable-notify-color calc(50% - 0.5px),
+					$translatable-notify-color calc(50% + 0.5px),
+					transparent calc(50% + 0.5px)
+				),
+				linear-gradient(
+					to right top,
+					transparent calc(50% - 0.5px),
+					$translatable-notify-color calc(50% - 0.5px),
+					$translatable-notify-color calc(50% + 0.5px),
+					transparent calc(50% + 0.5px)
+				) !important;
+		}
+
+		&:has(> [is="django-translatable-richtext"].dj-auto-translated) > .dj-richtext-wrapper > .ProseMirror {
+			outline: 1px dashed $translatable-notify-color;
+			outline-offset: -0.5rem;
+		}
+
 		@include tooltip;
 	}
 
 	&.dj-feedback-errors [role=group] {
-		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid:not(:focus),
-		&.dj-submitted > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid {
+		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper
+			> input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid:not(:focus),
+		&.dj-submitted > .dj-translatable-wrapper
+			> input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid {
 			border-color: var(--django-formset-color-invalid);
 			background-image: var(--django-formset-icon-invalid) !important;
 		}
-		&.dj-submitted > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):invalid:focus {
+		&.dj-submitted > .dj-translatable-wrapper > input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid:focus {
 			box-shadow: var(--django-formset-box-shadow-invalid);
 		}
 	}
 
-	&.dj-feedback-success [role=group].dj-dirty > .dj-translatable-wrapper > input[is="django-translatable"]:not(.dj-exempt-feedback):valid:not(:focus) {
+	&.dj-feedback-success [role=group].dj-dirty > .dj-translatable-wrapper
+		> input[is^="django-translatable"]:not(.dj-exempt-feedback):valid:not(:focus) {
 		border-color: var(--django-formset-color-valid);
 		background-image: var(--django-formset-icon-valid) !important;
 	}

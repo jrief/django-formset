@@ -1,6 +1,6 @@
 {% spaceless %}
 <div class="{% block wrapper_classes %}dj-translatable-wrapper{% endblock %}">
-	{% include "django/forms/widgets/input.html" %}
+	{{ subwidget }}
 	{% include set_as_accepted_button|default:"formset/default/buttons/set_as_accepted.html" %}
 	{% include set_as_canonical_button|default:"formset/default/buttons/set_as_canonical.html" %}
 </div>
