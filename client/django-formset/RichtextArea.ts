@@ -1377,11 +1377,11 @@ class RichtextArea implements Inducible {
 	public setValue(val: any) {
 		if (this.editor) {
 			if (isPlainObject(val) && val.type === 'doc') {
-				this.editor.commands.setContent(val);
+				this.editor.commands.setContent(val, {emitUpdate: false});
 			} else if (isPlainObject(val) && '_html_' in val) {
-				this.editor.commands.setContent(val['_html_']);
+				this.editor.commands.setContent(val['_html_'], {emitUpdate: false});
 			} else if (typeof val === 'string') {
-				this.editor.commands.setContent(val);
+				this.editor.commands.setContent(val, {emitUpdate: false});
 			}
 		}
 	}
