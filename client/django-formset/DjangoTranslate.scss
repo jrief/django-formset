@@ -151,21 +151,25 @@ django-formset {
 	}
 
 	&.dj-feedback-errors [role=group] {
-		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper
-			> input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid:not(:focus),
-		&.dj-submitted > .dj-translatable-wrapper
-			> input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid {
+		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper > :is([is="django-translatable-input"], [is="django-translatable-textarea"]):not(.dj-exempt-feedback):invalid:not(:focus),
+		&.dj-submitted > .dj-translatable-wrapper > :is([is="django-translatable-input"], [is="django-translatable-textarea"]):not(.dj-exempt-feedback):invalid {
 			border-color: var(--django-formset-color-invalid);
+		}
+		&.dj-touched:not(.dj-submitted) > .dj-translatable-wrapper > [is="django-translatable-input"]:not(.dj-exempt-feedback):invalid:not(:focus),
+		&.dj-submitted > .dj-translatable-wrapper > [is="django-translatable-input"]:not(.dj-exempt-feedback):invalid {
 			background-image: var(--django-formset-icon-invalid) !important;
 		}
-		&.dj-submitted > .dj-translatable-wrapper > input[is^="django-translatable"]:not(.dj-exempt-feedback):invalid:focus {
+		&.dj-submitted > .dj-translatable-wrapper > :is([is="django-translatable-input"], [is="django-translatable-textarea"]):not(.dj-exempt-feedback):invalid:focus {
 			box-shadow: var(--django-formset-box-shadow-invalid);
 		}
 	}
 
-	&.dj-feedback-success [role=group].dj-dirty > .dj-translatable-wrapper
-		> input[is^="django-translatable"]:not(.dj-exempt-feedback):valid:not(:focus) {
-		border-color: var(--django-formset-color-valid);
-		background-image: var(--django-formset-icon-valid) !important;
+	&.dj-feedback-success [role=group].dj-dirty > .dj-translatable-wrapper {
+		> :is([is="django-translatable-input"], [is="django-translatable-textarea"]):not(.dj-exempt-feedback):valid:not(:focus) {
+			border-color: var(--django-formset-color-valid);
+		}
+		> [is="django-translatable-input"]:not(.dj-exempt-feedback):valid:not(:focus) {
+			background-image: var(--django-formset-icon-valid) !important;
+		}
 	}
 }

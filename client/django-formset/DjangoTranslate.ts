@@ -112,7 +112,6 @@ export class DjangoTranslatable implements Inducible {
 		this.inputElement.form?.addEventListener('django-formset-connected', (event: Event) => {
 			if (!(event instanceof CustomEvent))
 				return;
-			console.log(`DjangoTranslatable: formset connected for ${this.fieldName}`);
 			const form = event.detail.form as DjangoForm;
 			form.formset.registerInducer(this);
 			this.currentLanguageCode = form.formset.currentLanguageCode;
@@ -270,9 +269,9 @@ export class DjangoTranslatable implements Inducible {
 	}
 
 	private focused = (event: Event) => {
-		if (this.currentLanguageCode !== 'xx') {
-			this.updateOrCreateEntry(this.currentLanguageCode, {touched: true});
-		}
+		if (this.currentLanguageCode === 'xx')
+			return;
+		this.updateOrCreateEntry(this.currentLanguageCode, {touched: true});
 	};
 
 	private inputted = (event: Event) => {
@@ -282,7 +281,7 @@ export class DjangoTranslatable implements Inducible {
 		this.inputElement.classList.remove('dj-canonical-value', 'dj-fuzzy-value', 'dj-auto-translated');
 		this.setAsAcceptedButton.style.visibility = this.setAsCanonicalButton.style.visibility = 'hidden';
 		const value = this.getValue();
-		if (currentEntry.value === value || value === '' && !currentEntry.required) {
+		if (isEqual(currentEntry.value, value) || value === '' && !currentEntry.required) {
 			currentEntry.dirty = false;  // prevent green border and tick symbol on empty input fields
 			this.fieldGroup.classList.remove('dj-dirty');
 			this.fieldGroup.classList.add('dj-pristine');
@@ -297,15 +296,20 @@ export class DjangoTranslatable implements Inducible {
 
 	private changed = () => {
 		const value = this.getValue();
-		console.log(`${this.fieldName} current value changed: ${value} for language ${this.currentLanguageCode}`);
 		const currentEntry = this.entries[this.currentLanguageCode];
-		currentEntry.state = State.SET;
+		currentEntry.state = value ? State.SET : State.UNSET;
 		currentEntry.value = value;
 	};
 
 	private blurred = (event: Event) => {
+		if (this.currentLanguageCode === 'xx')
+			return;
 		const currentEntry = this.entries[this.currentLanguageCode];
-		if (currentEntry?.canonical && currentEntry.state === State.SET && this.getValue()) {
+		const value = this.getValue();
+		if (!isEqual(currentEntry.value, value)) {
+			currentEntry.state = value ? State.SET : State.UNSET;
+		}
+		if (currentEntry?.canonical && currentEntry.state === State.SET) {
 			this.setAsCanonicalButton.style.visibility = 'visible';
 		}
 	};
@@ -319,7 +323,6 @@ export class DjangoTranslatable implements Inducible {
 			entry.value = this.getValue();
 		}
 		this.currentLanguageCode = args[2];
-		console.log(`${this.fieldName}: language changed to: ${this.currentLanguageCode}`);
 		entry = this.updateOrCreateEntry(this.currentLanguageCode);
 		this.inputElement.required = entry.required;
 		this.setValue(entry.value);
@@ -353,16 +356,15 @@ export class DjangoTranslatable implements Inducible {
 	forceVisibility(formElement: HTMLFormElement) {
 	}
 
-	checkValidity(): boolean {
+	validate() {
 		const entry = this.entries[this.currentLanguageCode];
 		if (entry) {
 			const value = this.getValue();
 			if (!isEqual(value, entry.value)) {
 				entry.value = value;
-				entry.state = State.SET;
+				entry.state = value ? State.SET : State.UNSET;
 			}
 		}
-		return true;
 	}
 }
 
@@ -445,7 +447,6 @@ export class LanguageChooserElement extends HTMLElement implements Inducible {
 	}
 
 	updateOperability(...args: any[]) {
-		console.log(`LanguageChooserElement: updateOperability called with args: ${args[0]}, ${args[1]}, ${args[2]}`);
 		if (args.length < 3 || args[1] !== 'currentLanguage' || !isString(args[2]))
 			return;
 		this.setLanguage(args[2]);

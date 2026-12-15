@@ -1216,7 +1216,7 @@ class RichtextArea implements Inducible {
 		this.registeredActions.forEach(action => action.installEventHandler(this.editor));
 	}
 
-	private validate() {
+	protected validate() {
 		// an empty editor would set innerHTML to `<p></p>` which fails validation for required fields
 		this.textAreaElement.innerHTML = this.editor.getText().length === 0 ? '' : this.editor.getHTML();
 		if (this.textAreaElement.checkValidity()) {
@@ -1455,10 +1455,10 @@ export class TranslatableRichtextArea extends RichtextArea {
 	public updateOperability(...args: any[]): void {
 		super.updateOperability(...args);
 		this.translatable.updateOperability(...args);
-	}
-
-	public checkValidity() : boolean {
-		return this.translatable.checkValidity();
+		if (args.length === 3 && args[1] === 'currentLanguage' && isString(args[2])) {
+			this.translatable.validate();
+			this.validate();
+		}
 	}
 }
 
@@ -1491,10 +1491,11 @@ export class TranslatableRichTextAreaElement extends HTMLTextAreaElement {
 		return this.#richtext.getValueAsRecord();
 	}
 
-	checkValidity(): boolean {
-		console.log("Checking validity");
-		if (!super.checkValidity())
-			return false;
-		return this.#richtext.checkValidity();
+	get value() : any {
+		return this.#richtext.getValue();
+	}
+
+	set value(val: any) {
+		this.#richtext.setValue(val);
 	}
 }
