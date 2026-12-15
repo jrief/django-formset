@@ -287,7 +287,7 @@ export class DjangoTranslatable implements Inducible {
 			this.fieldGroup.classList.add('dj-pristine');
 		} else {
 			currentEntry.dirty = true;
-			this.fieldGroup.classList.remove('dj-pristine');
+			this.fieldGroup.classList.remove('dj-pristine', 'dj-submitted');
 			this.fieldGroup.classList.add('dj-dirty');
 		}
 		this.errorPlaceholder.clearError();
