@@ -62,7 +62,9 @@ class RichTextarea(Textarea):
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
-        if attrs.get('use_json') or self.attrs.get('use_json'):
+        if 'data-content' in attrs:
+            context['widget']['attrs']['data-content'] = attrs['data-content']
+        elif attrs.get('use_json') or self.attrs.get('use_json'):
             if isinstance(value, dict):
                 context['widget']['attrs']['data-content'] = json.dumps(value)
             elif isinstance(value, str) and '"type": "doc"' in value:  # already JSONified

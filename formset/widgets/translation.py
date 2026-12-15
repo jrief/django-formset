@@ -50,11 +50,12 @@ class TranslatableWrapper(MultiWidget):
     def render(self, name, value, attrs=None, renderer=None):
         """Render the wrapper as an HTML string."""
         context = self.get_context(name, value, attrs)
+        sub_attrs = dict(context['widget']['attrs'])
         if value:
-            context['widget']['attrs']['data-content'] = json.dumps(value, cls=DjangoJSONEncoder)
+            sub_attrs['data-content'] = json.dumps(value, cls=DjangoJSONEncoder)
         elif isinstance(self.widgets[0], RichTextarea):
-            context['widget']['attrs']['data-content'] = '{}'
-        context['subwidget'] = self.widgets[0].render(name, None, attrs=context['widget']['attrs'], renderer=renderer)
+            sub_attrs['data-content'] = '{}'
+        context['subwidget'] = self.widgets[0].render(name, None, attrs=sub_attrs, renderer=renderer)
         return self._render(self.template_name, context, renderer)
 
     def id_for_label(self, id_):

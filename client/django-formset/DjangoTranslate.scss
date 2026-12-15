@@ -68,7 +68,7 @@ django-formset {
 			}
 			&.dj-auto-translated {
 				text-decoration-line: underline;
-				text-decoration-style: dotted;
+				text-decoration-style: dashed;
 				text-decoration-color: $translatable-notify-color;
 			}
 
@@ -79,33 +79,9 @@ django-formset {
 			}
 		}
 
-		> :is([is="django-translatable-textarea"], [is="django-translatable-richtext"]) {
-			&.dj-fuzzy-value {
-				background-image:
-					linear-gradient(
-						to right bottom,
-						transparent calc(50% - 0.5px),
-						$translatable-notify-color calc(50% - 0.5px),
-						$translatable-notify-color calc(50% + 0.5px),
-						transparent calc(50% + 0.5px)
-					),
-					linear-gradient(
-						to right top,
-						transparent calc(50% - 0.5px),
-						$translatable-notify-color calc(50% - 0.5px),
-						$translatable-notify-color calc(50% + 0.5px),
-						transparent calc(50% + 0.5px)
-					) !important;
-			}
-			&.dj-auto-translated {
-				outline: 1px dashed $translatable-notify-color;
-				outline-offset: -0.5rem;
-			}
-
-			~ :is(.set-as-accepted, .set-as-canonical) {
-				bottom: 0.75rem;
-				right: 0.75rem;
-			}
+		> :is([is="django-translatable-textarea"], [is="django-translatable-richtext"]) ~ :is(.set-as-accepted, .set-as-canonical) {
+			bottom: 0.75rem;
+			right: 0.75rem;
 		}
 
 		> [is="django-translatable-textarea"] {
@@ -125,6 +101,8 @@ django-formset {
 						$translatable-notify-color calc(50% + 0.5px),
 						transparent calc(50% + 0.5px)
 					) !important;
+				background-origin: content-box;
+				background-clip: content-box;
 			}
 
 			&.dj-auto-translated {
@@ -160,6 +138,8 @@ django-formset {
 					$translatable-notify-color calc(50% + 0.5px),
 					transparent calc(50% + 0.5px)
 				) !important;
+			background-origin: content-box;
+			background-clip: content-box;
 		}
 
 		&:has(> [is="django-translatable-richtext"].dj-auto-translated) > .dj-richtext-wrapper > .ProseMirror {

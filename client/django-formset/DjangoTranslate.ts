@@ -270,7 +270,9 @@ export class DjangoTranslatable implements Inducible {
 	}
 
 	private focused = (event: Event) => {
-		this.updateOrCreateEntry(this.currentLanguageCode, {touched: true});
+		if (this.currentLanguageCode !== 'xx') {
+			this.updateOrCreateEntry(this.currentLanguageCode, {touched: true});
+		}
 	};
 
 	private inputted = (event: Event) => {
@@ -303,7 +305,7 @@ export class DjangoTranslatable implements Inducible {
 
 	private blurred = (event: Event) => {
 		const currentEntry = this.entries[this.currentLanguageCode];
-		if (currentEntry.canonical && currentEntry.state === State.SET && this.getValue()) {
+		if (currentEntry?.canonical && currentEntry.state === State.SET && this.getValue()) {
 			this.setAsCanonicalButton.style.visibility = 'visible';
 		}
 	};
