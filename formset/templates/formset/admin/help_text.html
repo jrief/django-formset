@@ -1,1 +1,1 @@
-<div class="help">{{ help_text }}</div>
+<div class="help"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ help_text }}</div>

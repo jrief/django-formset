@@ -1,10 +1,12 @@
 {% spaceless %}
 <div role="group"{% with css_classes=field.css_classes %} class="form-row{% if css_classes %} {{ css_classes }}{% endif %}"{% endwith %}>
 {% with help_text=field.help_text %}
-	{% if field.is_checkbox %}
+	{% if field.widget_type == "checkbox" %}
 		<div class="flex-container checkbox-row">
-			{{ field }}
-			{% if field.label %}{{ field.label_tag }}{% endif %}
+			<div class="checkbox">
+				{{ field }}
+				{% if field.label %}{{ field.label_tag }}{% endif %}
+			</div>
 			{% if help_text %}{% include "./help_text.html" %}{% endif %}
 		</div>
 	{% else %}
