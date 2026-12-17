@@ -26,7 +26,7 @@ class AutoTranslateResponseMixin:
             field = self.get_field(self._request_body.get('field_name'))
             source_language = self._request_body.get('source_language')
             source_text = self._request_body.get('source_text')
-            target_languages = set(self._request_body.get('target_languages'))
+            target_languages = set(self._request_body.get('target_languages')) - {source_language}
             if not (field and source_language and source_text and target_languages):
                 return HttpResponseBadRequest("Missing required parameters for auto translation")
             target_languages = target_languages.intersection(field.auto_translate_languages)
