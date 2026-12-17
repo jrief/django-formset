@@ -137,10 +137,7 @@ class FieldGroup {
 		const allowedTextAreas = (t: Element) => t instanceof HTMLTextAreaElement && t.name && t.form === form.element;
 		const textAreaElement = Array.from(element.getElementsByTagName('TEXTAREA')).filter(allowedTextAreas).at(0);
 		if (textAreaElement instanceof HTMLTextAreaElement) {
-			textAreaElement.addEventListener('focus', () => {
-				this.touch();
-				this.clearCustomError();
-			});
+			textAreaElement.addEventListener('focus', () => this.touch());
 			textAreaElement.addEventListener('input', () => this.inputted());
 			textAreaElement.addEventListener('blur', () => this.validate());
 			textAreaElement.addEventListener('invalid', () => this.errorPlaceholder.reportValidationError());
