@@ -2228,12 +2228,13 @@ export class DjangoFormset implements DjangoFormset {
 		if (!this.endpoint)
 			throw new Error("<django-formset> requires attribute 'endpoint=\"server endpoint\"' for submission");
 		try {
-			const query = new URLSearchParams({pk, path: path.join('.')});
+			const endpoint = new URL(this.endpoint, window.location.origin);
+			const query = new URLSearchParams([...endpoint.searchParams, ['pk', pk], ['path', path.join('.')]]);
 			const headers = new Headers({
 				'Accept': 'application/json',
 				'X-Request-Source': 'PrefillPartial',
 			});
-			const response = await fetch(`${this.endpoint}?${query.toString()}`, {headers});
+			const response = await fetch(`${endpoint.pathname}?${query.toString()}`, {headers});
 			switch (response.status) {
 				case 200:
 					this.clearErrors();
