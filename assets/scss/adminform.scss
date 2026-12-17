@@ -178,9 +178,7 @@ django-formset {
 			}
 
 			.dj-translatable-wrapper {
-				display: flex;
-
-				> [is="django-translatable"] {
+				> [is^="django-translatable"] {
 					width: calc(100% - 14px);
 				}
 
