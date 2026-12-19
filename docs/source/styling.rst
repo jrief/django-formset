@@ -283,7 +283,8 @@ To adopt the form element styles, **django-formset** provides these CSS classes:
 * ``dj-delete-file``: Styling of the button to delete a selected file.
 * ``dj-download-file``: Styling of the button to download a selected file.
 
-Please use the file :asset:`tailwind-styles.css <assets/tailwind-styles.css>` as a starting point.
+Please use the file :download:`tailwind-styles.css <../../assets/tailwind-styles.css>`
+as a starting point.
 
 
 UIKit
