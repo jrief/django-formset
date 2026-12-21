@@ -32,6 +32,7 @@ class ModelAdminMixin(CalendarResponseMixin, IncompleteSelectResponseMixin, Form
         FileField: {'widget': UploadedFileInput},
     }
     form_renderer_class = FormRenderer
+    intercepted_requests = ['CalendarSheet', 'IncompleteSelect', 'PrefillPartial', 'RichtextConversion']
 
     def __init__(self, *args, **kwargs):
         if self.fields is not None:
@@ -114,8 +115,7 @@ class ModelAdminMixin(CalendarResponseMixin, IncompleteSelectResponseMixin, Form
                 "The field %s cannot be referenced." % to_field
             )
 
-        intercepted_requests = ['CalendarSheet', 'IncompleteSelect', 'PrefillPartial', 'RichtextConversion']
-        if request.method == 'GET' and request.headers.get('X-Request-Source') in intercepted_requests:
+        if request.method == 'GET' and request.headers.get('X-Request-Source') in self.intercepted_requests:
             # intercepted requests are handled by their mixin classes
             return super().get(request)
 

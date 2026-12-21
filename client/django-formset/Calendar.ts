@@ -1001,7 +1001,9 @@ class CalendarSheet {
 
 	public async fetchCalendar(atDate: Date, viewMode?: ViewMode) {
 		const settings = this.calendar.settings;
+		const endpoint = URL.parse(this.calendar.endpoint!, window.location.origin)!;
 		const query = new URLSearchParams([
+			...endpoint.searchParams,
 			['date', asUTCDate(atDate).toISOString().slice(0, 10)],
 			['mode', viewMode ?? this.viewMode],
 		]);
@@ -1013,7 +1015,7 @@ class CalendarSheet {
 		}
 		this.element.classList.add('loading');
 		const headers = new Headers({'X-Request-Source': 'CalendarSheet'});
-		const response = await fetch(`${this.calendar.endpoint}?${query.toString()}`, {headers});
+		const response = await fetch(`${endpoint.pathname}?${query.toString()}`, {headers});
 		this.element.classList.remove('loading');
 		if (response.status === 200) {
 			this.element.innerHTML = await response.text();
