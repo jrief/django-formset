@@ -5,13 +5,16 @@ django-formset {
 		.flex-container {
 			gap: 0;  // otherwise the gap is added twice for invisible elements
 
-			legend, label {
+			legend {
 				margin-bottom: 8px;  // instead of a gap, add some margin to the bottom
 			}
 		}
 
+		.checkbox-row :is(p.help, div.help) {
+			margin-top: 8px;
+		}
+
 		p.help, div.help {
-			margin-top: 0;
 			margin-bottom: 8px;
 		}
 
