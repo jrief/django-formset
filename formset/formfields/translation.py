@@ -16,9 +16,10 @@ class LanguageChooser(HolderMixin, Field):
 
     def __init__(self, renderer=None, **kwargs):
         self.renderer = renderer or self.default_renderer
+        languages = self.get_languages(kwargs.pop('languages', None))
         widget = kwargs.pop('widget', self.widget)
         if isinstance(widget, type):
-            widget = widget(self.get_languages())
+            widget = widget(languages)
         kwargs.update(
             required=False,
             validators=[],
@@ -27,16 +28,18 @@ class LanguageChooser(HolderMixin, Field):
         )
         super().__init__(**kwargs)
 
-    def get_languages(self):
-        languages = []
-        for lang_code, lang_name in settings.LANGUAGES:
+    def get_languages(self, languages=None):
+        result = []
+        LANGUAGES = dict(settings.LANGUAGES)
+        languages = languages or LANGUAGES.keys()
+        for lang_code in languages:
             try:
                 lang_code = get_supported_language_variant(lang_code)
                 lang_info = get_language_info(lang_code)
-                languages.append({**lang_info, 'name_internal': lang_name})
+                result.append({**lang_info, 'name_internal': LANGUAGES[lang_code]})
             except LookupError:
                 continue
-        return languages
+        return result
 
 
 class TranslatableField(MultiValueMixin, MultiValueField):
