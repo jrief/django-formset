@@ -1,11 +1,13 @@
 import pytest
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.views.generic import TemplateView
 from django.template.loader import render_to_string
 from django.utils.html import strip_spaces_between_tags
 
+from formset.widgets.richtext import RichTextarea
 from testapp.models import PageModel
 
 
@@ -403,3 +405,47 @@ def test_render_custom_hyperlink():
     }}
     html = render_to_string('testapp/tiptap.html', context)
     assert html == f'<p>Click on this <a href="{page.get_absolute_url()}">page</a></p>'
+
+
+def test_richtextarea_maxlength_counts_html_entities_as_single_characters():
+    widget = RichTextarea(attrs={'maxlength': 5})
+    assert widget.value_from_datadict({'body': '<p>a&nbsp;b&amp;c</p>'}, {}, 'body') == '<p>a&nbsp;b&amp;c</p>'
+
+    widget_too_short = RichTextarea(attrs={'maxlength': 4})
+    with pytest.raises(ValidationError, match=r'5 characters, max\. 4'):
+        widget_too_short.value_from_datadict({'body': '<p>a&nbsp;b&amp;c</p>'}, {}, 'body')
+
+    # Numeric entity, quote, and apostrophe each count as 1 character
+    widget_entities = RichTextarea(attrs={'maxlength': 3})
+    assert widget_entities.value_from_datadict({'body': '<p>&#160;&quot;&#39;</p>'}, {}, 'body') == '<p>&#160;&quot;&#39;</p>'
+
+
+def test_richtextarea_maxlength_preserves_escaped_angle_brackets():
+    # strip_tags must run before html.unescape so literal "<script>" counts as 8 characters
+    value = '<p>&lt;script&gt;</p>'
+    assert RichTextarea(attrs={'maxlength': 8}).value_from_datadict({'body': value}, {}, 'body') == value
+    with pytest.raises(ValidationError, match=r'8 characters, max\. 7'):
+        RichTextarea(attrs={'maxlength': 7}).value_from_datadict({'body': value}, {}, 'body')
+
+
+def test_richtextarea_maxlength_nested_tags_and_entities():
+    value = '<p><strong>hi&nbsp;</strong><em>all</em></p>'
+    assert RichTextarea(attrs={'maxlength': 6}).value_from_datadict({'body': value}, {}, 'body') == value
+    with pytest.raises(ValidationError, match=r'6 characters, max\. 5'):
+        RichTextarea(attrs={'maxlength': 5}).value_from_datadict({'body': value}, {}, 'body')
+
+
+def test_richtextarea_maxlength_use_json_consistency():
+    doc = {
+        'type': 'doc',
+        'content': [{
+            'type': 'paragraph',
+            'content': [{
+                'type': 'text',
+                'text': 'a\xa0b',
+            }],
+        }],
+    }
+    assert RichTextarea(attrs={'use_json': True, 'maxlength': 3}).value_from_datadict({'body': doc}, {}, 'body') == doc
+    with pytest.raises(ValidationError, match=r'3 characters, max\. 2'):
+        RichTextarea(attrs={'use_json': True, 'maxlength': 2}).value_from_datadict({'body': doc}, {}, 'body')

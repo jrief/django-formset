@@ -1,3 +1,4 @@
+import html
 import json
 
 from django.core.exceptions import ValidationError
@@ -45,7 +46,7 @@ class RichTextarea(Textarea):
             if use_json:
                 text_length = self._compute_text_length(value.get('content', []))
             else:
-                text_length = len(strip_tags(value))
+                text_length = len(html.unescape(strip_tags(value)))
             if text_length > int(max_length):
                 msg = gettext("The submitted text is too long ({text_length} characters, max. {max_length})")
                 raise ValidationError(msg.format(text_length=text_length, max_length=max_length))
