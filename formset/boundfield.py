@@ -4,7 +4,7 @@ from django.core import validators
 from django.core.exceptions import ImproperlyConfigured
 from django.db.models.fields.files import FieldFile
 from django.forms import boundfield
-from django.forms.fields import DecimalField, FileField, JSONField
+from django.forms.fields import BooleanField, DecimalField, FileField, JSONField
 from django.utils.functional import cached_property
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
@@ -69,7 +69,11 @@ class BoundField(boundfield.BoundField):
 
     def label_tag(self, **kwargs):
         if isinstance(self.field, Activator):
-            return ''  # label of an Activator is placed inside its widget
+            return ""  # label of an Activator is placed inside its widget
+        if self.widget_type == 'checkbox':
+            # can be removed when https://code.djangoproject.com/ticket/37651 is fixed
+            # since checkboxes are rendered differently, see formset/admin/field_group.html, prevent colon on label
+            kwargs['label_suffix'] = ""
         return super().label_tag(**kwargs)
 
     def css_classes(self, extra_classes=None):
