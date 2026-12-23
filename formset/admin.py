@@ -169,13 +169,13 @@ class ModelAdminMixin(CalendarResponseMixin, IncompleteSelectResponseMixin, Form
 
         context = {
             **self.admin_site.each_context(request),
-            "title": title.format(title=self.opts.verbose_name),
-            "subtitle": str(self.object) if self.object.pk and hasattr(self.object, '__str__') else None,
-            "form": form_or_collection,
-            "object_id": self.object.pk if self.object else None,
-            "is_popup": IS_POPUP_VAR in request.POST or IS_POPUP_VAR in request.GET,
-            "media": media,
-            "preserved_filters": self.get_preserved_filters(request),
+            'title': title.format(title=self.opts.verbose_name),
+            'subtitle': str(self.object) if self.object.pk and hasattr(self.object, '__str__') else None,
+            'form': form_or_collection,
+            'object_id': self.object.pk if self.object else None,
+            'is_popup': IS_POPUP_VAR in request.POST or IS_POPUP_VAR in request.GET,
+            'media': media,
+            'preserved_filters': self.get_preserved_filters(request),
         }
         context.update(extra_context or {})
         return self.render_change_form(
