@@ -220,6 +220,52 @@ def test_render_horizontalrule():
     assert html == '<p>above</p><hr><p>below</p>'
 
 
+def test_render_hardbreak():
+    context = {'object': {
+        'text': {
+            'type': 'doc',
+            'content': [{
+                'type': 'paragraph',
+                'content': [{
+                    'type': 'text',
+                    'text': 'First line',
+                }, {
+                    'type': 'hardBreak',
+                }, {
+                    'type': 'text',
+                    'text': 'Second line',
+                }]
+            }]
+        }
+    }}
+    html = render_to_string('testapp/tiptap.html', context)
+    assert html == '<p>First line<br>Second line</p>'
+
+
+def test_render_consecutive_hardbreaks():
+    context = {'object': {
+        'text': {
+            'type': 'doc',
+            'content': [{
+                'type': 'paragraph',
+                'content': [{
+                    'type': 'text',
+                    'text': 'First line',
+                }, {
+                    'type': 'hardBreak',
+                }, {
+                    'type': 'hardBreak',
+                }, {
+                    'type': 'text',
+                    'text': 'Second line',
+                }]
+            }]
+        }
+    }}
+    html = render_to_string('testapp/tiptap.html', context)
+    assert html == '<p>First line<br><br>Second line</p>'
+
+
 def test_render_simple_link():
     context = {'object': {
         'text': {
