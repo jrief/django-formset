@@ -3,7 +3,8 @@ import json
 from django import template
 from django.http import HttpRequest
 from django.template.loader import get_template
-from django.utils.html import mark_safe, strip_spaces_between_tags
+from django.utils.html import strip_spaces_between_tags
+from django.utils.safestring import mark_safe
 from django.utils.module_loading import import_string
 
 
