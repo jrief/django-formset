@@ -62,6 +62,8 @@ django-formset {
 	}
 
 	django-form-collection {
+		width: stretch;
+
 		&[sibling-position] {
 			&:first-of-type > [role=form] > fieldset {
 				border-top: none;
