@@ -254,7 +254,8 @@ class ModelAdminMixin(CalendarResponseMixin, IncompleteSelectResponseMixin, Form
                 params = self.request.GET.copy()
                 filters = params.pop('_changelist_filters')[-1]
                 if self.preserve_filters:
-                    params.update(QueryDict(filters))
+                    for key, values in QueryDict(filters).lists():
+                        params.setlist(key, values)
                 querystring = params.urlencode()
         elif name == '_addanother':
             success_url = reverse(f'admin:{self.opts.app_label}_{self.opts.model_name}_add')

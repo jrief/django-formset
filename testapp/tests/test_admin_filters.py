@@ -40,7 +40,7 @@ class AdminFilterTests(TestCase):
         change = reverse('admin:testapp_company_change', args=[company.pk])
         add = reverse('admin:testapp_company_add')
         changelist = reverse('admin:testapp_company_changelist')
-        query = '?_changelist_filters=created_by%3DA%26created_by%3DB'
+        query = '?o=1&created_by=Other&_changelist_filters=created_by%3DA%26created_by%3DB'
         for action, destination in [('_continue', change), ('_addanother', add), ('_save', changelist)]:
             with self.subTest(action=action):
                 data = {
@@ -48,5 +48,17 @@ class AdminFilterTests(TestCase):
                     'extra_data': {'name': action},
                 }
                 result = self.client.post(change + query, data, content_type='application/json')
-                expected = '?created_by=A&created_by=B' if action == '_save' else query
+                expected = '?o=1&created_by=A&created_by=B' if action == '_save' else query
                 self.assertURLEqual(result.json()['success_url'], destination + expected)
+
+    def test_save_without_preserving_filters(self):
+        company = Company.objects.create(name="Example")
+        change = reverse('admin:testapp_company_change', args=[company.pk])
+        changelist = reverse('admin:testapp_company_changelist')
+        data = {
+            'formset_data': {'company': {'name': company.name}, 'departments': []},
+            'extra_data': {'name': '_save'},
+        }
+        with patch.object(admin.site.get_model_admin(Company), 'preserve_filters', False):
+            result = self.client.post(change + '?_changelist_filters=p%3D2&o=1', data, content_type='application/json')
+        self.assertURLEqual(result.json()['success_url'], changelist + '?o=1')
