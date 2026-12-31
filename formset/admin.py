@@ -8,7 +8,7 @@ from django.contrib.admin.options import IS_POPUP_VAR, TO_FIELD_VAR, get_content
 from django.db import transaction
 from django.db.models.fields import BooleanField
 from django.db.models.fields.files import FileField
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse, QueryDict
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.encoding import iri_to_uri
@@ -247,13 +247,20 @@ class ModelAdminMixin(CalendarResponseMixin, IncompleteSelectResponseMixin, Form
 
     def render_success_response(self):
         name = self.get_extra_data().get('name')
+        querystring = iri_to_uri(self.request.META.get('QUERY_STRING', ''))
         if name == '_save' or name == '_saveasnew' and self.save_as_continue:
             success_url = reverse(f'admin:{self.opts.app_label}_{self.opts.model_name}_changelist')
+            if '_changelist_filters' in self.request.GET:
+                params = self.request.GET.copy()
+                filters = params.pop('_changelist_filters')[-1]
+                if self.preserve_filters:
+                    params.update(QueryDict(filters))
+                querystring = params.urlencode()
         elif name == '_addanother':
             success_url = reverse(f'admin:{self.opts.app_label}_{self.opts.model_name}_add')
         else:
             success_url = reverse(f'admin:{self.opts.app_label}_{self.opts.model_name}_change', args=(self.object.pk,))
-        if querystring := iri_to_uri(self.request.META.get('QUERY_STRING', '')):
+        if querystring:
             success_url += f'?{querystring}'
         return JsonResponse({'success_url': success_url})
 
